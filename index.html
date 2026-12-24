@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WaClients + Wapitch — Find clients. Pitch them on WhatsApp.</title>
+<title>Sendpitch — Find clients. Pitch them on WhatsApp.</title>
+<link rel="canonical" href="https://sendpitch.cv/">
 <meta name="description" content="Find local businesses with weak or no website, then generate a redesign pitch preview and WhatsApp messages for them. One bundle, pay once, not monthly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -69,7 +70,7 @@
   <div class="hero">
     <span class="kicker">For freelancers who hate cold outreach</span>
     <h1>Find clients. <em>Pitch them on WhatsApp.</em></h1>
-    <p class="sub">WaClients finds businesses with weak or no website and their contact route. Wapitch turns one into a redesign preview with WhatsApp opener and follow-ups. One founding bundle, pay once.</p>
+    <p class="sub">Sendpitch finds businesses with weak or no website and their contact route. then turns one into a redesign preview with WhatsApp opener and follow-ups. One founding bundle, pay once.</p>
 
     <form class="search" id="searchForm">
       <div class="grid">
@@ -94,7 +95,7 @@
       <div class="step"><h3>3. Redesign mockup</h3><p>New homepage in their brand colours: nav, split hero, services, contact strip, “Build this” button opening WhatsApp to you.</p></div>
       <div class="step"><h3>4. WhatsApp opener</h3><p>“Hello Sample Salon team. I looked at your website and made a free preview of how your homepage could look, using your own brand. Want me to send the full version here on WhatsApp?”</p></div>
       <div class="step"><h3>5. Follow-ups</h3><p>Two polite follow-ups included, ending with a clear opt-out: “Last message from me on this. If a new website is not a priority now, no problem at all.”</p></div>
-      <div class="step"><h3>6. Proposal one-pager</h3><p>Shareable pitch page with preview, problems, your price, and a WhatsApp button. Free pitches carry a small “Made with WaClients + Wapitch” watermark; paid pitches do not.</p></div>
+      <div class="step"><h3>6. Proposal one-pager</h3><p>Shareable pitch page with preview, problems, your price, and a WhatsApp button. Free pitches carry a small “Made with Sendpitch” watermark; paid pitches do not.</p></div>
     </div>
   </section>
 
@@ -131,14 +132,14 @@
         <h3>Founding Bundle Lifetime</h3>
         <div class="amt">$49</div>
         <p>One payment. No monthly rent.</p>
-        <ul><li>WaClients: 100 lead searches a month</li><li>Wapitch: 20 pitches a month</li><li>WhatsApp openers + follow-ups</li><li>No watermark on pitch pages</li><li>CSV export</li></ul>
+        <ul><li>Sendpitch: 100 lead searches a month</li><li>Sendpitch: 20 pitches a month</li><li>WhatsApp openers + follow-ups</li><li>No watermark on pitch pages</li><li>CSV export</li></ul>
         <a class="btn" href="#searchForm">Try a free search first</a>
       </div>
       <div class="price alt">
         <h3>Agency Bundle Lifetime</h3>
         <div class="amt">$99</div>
         <p>One payment for heavier prospecting.</p>
-        <ul><li>WaClients: 400 lead searches a month</li><li>Wapitch: 60 pitches a month</li><li>Everything in Founding</li><li>Priority generation</li></ul>
+        <ul><li>Sendpitch: 400 lead searches a month</li><li>Sendpitch: 60 pitches a month</li><li>Everything in Founding</li><li>Priority generation</li></ul>
         <a class="btn" href="#searchForm">Try a free search first</a>
       </div>
     </div>
@@ -147,22 +148,22 @@
 
   <section>
     <h2>Built by Goodness Itodo</h2>
-    <p class="sub">Frontend developer and founder of BrandME in Ado, Nigeria. I built WaClients + Wapitch during Hackmas because freelancers here win clients on WhatsApp, not cold email. Support: message via the WhatsApp number on your pitch page, or reply to your checkout email when founding opens. No fake testimonials yet; the sample above and free search are the proof.</p>
+    <p class="sub">Frontend developer and founder of BrandME in Ado, Nigeria. I built Sendpitch during Hackmas because freelancers here win clients on WhatsApp, not cold email. Support: message via the WhatsApp number on your pitch page, or reply to your checkout email when founding opens. No fake testimonials yet; the sample above and free search are the proof.</p>
     <h2>Questions</h2>
     <div class="steps">
       <div class="step"><h3>What does lifetime mean?</h3><p>Product lifetime for your account, with monthly caps above. Caps reset monthly, no rollover.</p></div>
-      <div class="step"><h3>Is the free pitch watermarked?</h3><p>Yes, small “Made with WaClients + Wapitch” on the shareable pitch page. Paid pitches remove it.</p></div>
+      <div class="step"><h3>Is the free pitch watermarked?</h3><p>Yes, small “Made with Sendpitch” on the shareable pitch page. Paid pitches remove it.</p></div>
       <div class="step"><h3>Can I track pitch opens?</h3><p>Shareable pitch links record opens on this device dashboard. Full account tracking comes with founding checkout.</p></div>
     </div>
     <p class="fine"><a href="/dashboard.html">Open my funnel dashboard</a> — sent, opened, replied, won/lost, stored only in your browser.</p>
   </section>
 
   <footer>
-    <span>WaClients</span>
+    <span>Sendpitch</span>
     <a href="/privacy.html">Privacy</a>
     <a href="/terms.html">Terms</a>
     <a href="/refund.html">Refunds</a>
-    <span>Found a lead? Pitch them with <a href="https://wapitch.vercel.app">Wapitch</a></span>
+    <span>Found a lead? Pitch them with <a href="https://wapitch.vercel.app">Sendpitch</a></span>
   </footer>
 </div>
 
@@ -218,7 +219,7 @@ document.getElementById("searchForm").addEventListener("submit", async (e) => {
 });
 
 // Funnel tracking, stored only in this browser. No personal data sent anywhere.
-const track = (event) => { try { const k="waclients-funnel"; const d=JSON.parse(localStorage.getItem(k)||"{}"); d[event]=(d[event]||0)+1; localStorage.setItem(k,JSON.stringify(d)); } catch(e){} };
+const track = (event) => { try { const k="sendpitch-funnel"; const d=JSON.parse(localStorage.getItem(k)||"{}"); d[event]=(d[event]||0)+1; localStorage.setItem(k,JSON.stringify(d)); } catch(e){} };
 track("landing_view");
 document.getElementById("searchForm").addEventListener("submit", () => track("lead_search_started"));
 document.getElementById("pitchForm").addEventListener("submit", async (e) => {
@@ -242,7 +243,7 @@ document.getElementById("pitchForm").addEventListener("submit", async (e) => {
       <div class="row"><a class="chip wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(data.outreach.opener+"\n\n"+pitchUrl)}">Share on WhatsApp</a>
       <a class="chip" target="_blank" rel="noopener" href="${pitchUrl}">Open pitch page</a>
       <button class="chip" id="copyPitchLink">Copy pitch link</button></div>
-      <p class="fine">Made with WaClients + Wapitch (free pitch watermark)</p></article>`;
+      <p class="fine">Made with Sendpitch · sendpitch.cv (free pitch watermark)</p></article>`;
     box.querySelector(".chip.wa").addEventListener("click",()=>track("whatsapp_share"));
     document.getElementById("copyPitchLink").addEventListener("click",async(ev)=>{try{await navigator.clipboard.writeText(pitchUrl);ev.target.textContent="Copied ✓";}catch(e){ev.target.textContent="Copy failed";}});
   }catch(err){status.textContent=err.message;}

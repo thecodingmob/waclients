@@ -1,4 +1,4 @@
-// WaClients lead search. Uses Context.dev Web Search (Hackmas required tool).
+// Sendpitch lead search. Uses Context.dev Web Search (Hackmas required tool).
 // CONTEXT_API_KEY (or CONTEXT_DEV_API_KEY) must be set in Vercel env vars; never in code/chat.
 const { guard, cacheGet, cacheSet, cleanText, fetchWithTimeout } = require("./_guard");
 

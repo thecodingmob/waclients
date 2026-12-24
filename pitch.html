@@ -4,12 +4,12 @@ body{font-family:system-ui;margin:0;background:#fff8ec;color:#12251c}.wrap{max-w
 .btn{display:inline-block;background:#25d366;color:#12251c;font-weight:800;border:2px solid #12251c;border-radius:999px;padding:15px 24px;text-decoration:none}
 .muted{color:#5c6b62}.fine{color:#5c6b62;font-size:14px;margin-top:26px}img.shot{width:100%;border-radius:14px;border:1px solid #e7ddc8}
 </style></head><body><div class="wrap"><div class="card" id="card">Loading pitch…</div>
-<p class="fine">Made with WaClients + Wapitch. If you do not want messages like this, reply STOP to the sender and they must not contact you again.</p></div>
+<p class="fine">Made with Sendpitch. If you do not want messages like this, reply STOP to the sender and they must not contact you again.</p></div>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 try{
  const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
- try{const k="waclients-funnel";const f=JSON.parse(localStorage.getItem(k)||"{}");f.pitch_opened=(f.pitch_opened||0)+1;localStorage.setItem(k,JSON.stringify(f));}catch(e){}
+ try{const k="sendpitch-funnel";const f=JSON.parse(localStorage.getItem(k)||"{}");f.pitch_opened=(f.pitch_opened||0)+1;localStorage.setItem(k,JSON.stringify(f));}catch(e){}
  const wa=String(d.designer.whatsapp||"").replace(/\D/g,"");
  const msg="Hello"+(d.designer.name?" "+d.designer.name:"")+", I saw the homepage preview for "+d.brand.name+(d.designer.price?" ("+d.designer.price+")":"")+". I want this website.";
  document.getElementById("card").innerHTML=`<p class="muted">${esc(d.prospect.domain)}</p><h1>${esc(d.brand.name)}, looking sharp online.</h1>

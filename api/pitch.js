@@ -1,4 +1,4 @@
-// Wapitch pitch generator — Vercel serverless function.
+// Sendpitch pitch generator — Vercel serverless function.
 // Uses Context.dev (required by Hackmas): Brand lookup + Web Scrape.
 // Set CONTEXT_API_KEY in Vercel environment variables. Never commit the key.
 // Without a key it returns clearly-labelled demo data so the UI can be tested.

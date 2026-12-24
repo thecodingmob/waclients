@@ -1,4 +1,4 @@
-# WaClients + Wapitch (merged Hackmas product)
+# Sendpitch (merged Hackmas product)
 
 WhatsApp-ready client leads for freelancers. Pick a niche and city, get local
 businesses with weak or no website, contact routes, lead scores, why-to-pitch,
