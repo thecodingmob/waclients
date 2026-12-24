@@ -4,6 +4,7 @@
 // Without a key it returns clearly-labelled demo data so the UI can be tested.
 
 const CONTEXT_BASE = "https://api.context.dev/v1";
+const { guard, cacheGet, cacheSet, cleanText, fetchWithTimeout } = require("./_guard");
 
 function cleanDomain(input) {
   let value = String(input || "").trim();
@@ -11,7 +12,12 @@ function cleanDomain(input) {
   if (!/^https?:\/\//i.test(value)) value = "https://" + value;
   try {
     const url = new URL(value);
-    if (!url.hostname.includes(".")) return null;
+    const host = url.hostname.toLowerCase();
+    if (!host.includes(".")) return null;
+    if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) return null;
+    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.includes(":")) return null; // no raw IPs
+    if (url.username || url.password) return null;
+    if (url.port && !["80", "443"].includes(url.port)) return null;
     return { url: url.toString(), domain: url.hostname.replace(/^www\./, "") };
   } catch {
     return null;
@@ -24,7 +30,7 @@ function titleCaseDomain(domain) {
 }
 
 async function contextPost(path, body, apiKey) {
-  const res = await fetch(CONTEXT_BASE + path, {
+  const res = await fetchWithTimeout(CONTEXT_BASE + path, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -93,7 +99,10 @@ function buildOutreach({ businessName, designerName, pitchUrl }) {
 }
 
 async function generatePitch({ prospectUrl, designerName, designerPrice, designerWhatsapp, pitchUrl }) {
-  const parsed = cleanDomain(prospectUrl);
+  designerName = cleanText(designerName, 60);
+  designerPrice = cleanText(designerPrice, 30);
+  designerWhatsapp = cleanText(designerWhatsapp, 20);
+  const parsed = cleanDomain(cleanText(prospectUrl, 200));
   if (!parsed) {
     const err = new Error("Enter a valid website link, for example example.com");
     err.status = 400;
@@ -143,10 +152,7 @@ async function generatePitch({ prospectUrl, designerName, designerPrice, designe
 }
 
 module.exports = async (req, res) => {
-  if (req.method !== "POST") {
-    res.status(405).json({ error: "Method not allowed" });
-    return;
-  }
+  if (!guard(req, res, { route: "pitch", perIpPerHour: 5, globalPerDay: 100 })) return;
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const pitch = await generatePitch(body);

@@ -1,5 +1,6 @@
 // WaClients lead search. Uses Context.dev Web Search (Hackmas required tool).
 // CONTEXT_API_KEY (or CONTEXT_DEV_API_KEY) must be set in Vercel env vars; never in code/chat.
+const { guard, cacheGet, cacheSet, cleanText, fetchWithTimeout } = require("./_guard");
 
 function cleanTitle(t = "") {
   return t.split(/[|\-–—:]/)[0].trim().slice(0, 80) || "Local business";
@@ -42,14 +43,14 @@ function outreach(lead, { niche, city, service, freelancerName }) {
 }
 
 async function contextSearch(apiKey, query) {
-  const res = await fetch("https://api.context.dev/v1/web/search", {
+  const res = await fetchWithTimeout("https://api.context.dev/v1/web/search", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({ query, numResults: 10, highlightsOptions: { enabled: true } }),
   });
   if (!res.ok) {
     // Retry plain search if highlights shape is rejected.
-    const retry = await fetch("https://api.context.dev/v1/web/search", {
+    const retry = await fetchWithTimeout("https://api.context.dev/v1/web/search", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({ query, numResults: 10 }),
@@ -100,12 +101,15 @@ function demoLeads(ctx) {
 }
 
 async function findLeads(input) {
-  const niche = String(input.niche || "").trim();
-  const city = String(input.city || "").trim();
+  const niche = cleanText(input.niche, 60);
+  const city = cleanText(input.city, 60);
   if (!niche || !city) throw new Error("Add a niche and a city, e.g. dentists in Austin.");
-  const ctx = { niche, city, service: String(input.service || "").trim(), freelancerName: String(input.freelancerName || "").trim() };
+  const ctx = { niche, city, service: cleanText(input.service, 80), freelancerName: cleanText(input.freelancerName, 60) };
   const apiKey = process.env.CONTEXT_API_KEY || process.env.CONTEXT_DEV_API_KEY;
   if (!apiKey) return { demo: true, leads: demoLeads(ctx), query: `${niche} in ${city}` };
+  const cacheKey = `leads:${niche.toLowerCase()}|${city.toLowerCase()}|${ctx.service.toLowerCase()}`;
+  const cached = cacheGet(cacheKey);
+  if (cached) return { ...cached, cached: true };
   const queries = [
     `${niche} in ${city} WhatsApp contact phone`,
     `${niche} ${city} Instagram Facebook contact`,
@@ -118,11 +122,13 @@ async function findLeads(input) {
   const seen = new Set();
   const leads = all.filter(l => { const k = l.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => b.score - a.score).slice(0, 12);
-  return { demo: false, leads, query: queries[0] };
+  const result = { demo: false, leads, query: queries[0] };
+  cacheSet(cacheKey, result, 6 * 3600_000);
+  return result;
 }
 
 module.exports = async (req, res) => {
-  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  if (!guard(req, res, { route: "leads", perIpPerHour: 5, globalPerDay: 200 })) return;
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     res.status(200).json(await findLeads(body));
