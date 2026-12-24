@@ -70,7 +70,13 @@ function toLeads(data, ctx) {
     const key = (name + domain).toLowerCase();
     if (!name || seen.has(key)) continue;
     seen.add(key);
-    const text = [r.description || r.snippet || "", ...(r.highlights?.highlights || r.highlights || [])].join(" ");
+    const extra = [r.highlights, r.markdown].map(v => {
+      if (!v) return "";
+      if (typeof v === "string") return v;
+      const inner = v.highlights || v.markdown || v.text || "";
+      return Array.isArray(inner) ? inner.join(" ") : String(inner || "");
+    }).join(" ");
+    const text = [r.description || r.snippet || "", extra].join(" ");
     const { phone, whatsapp } = extractPhone(text + " " + url);
     const lead = {
       name, url, domain,
