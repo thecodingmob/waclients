@@ -1,6 +1,7 @@
 // Sendpitch lead search. Uses Context.dev Web Search (Hackmas required tool).
 // CONTEXT_API_KEY (or CONTEXT_DEV_API_KEY) must be set in Vercel env vars; never in code/chat.
 const { guard, cacheGet, cacheSet, cleanText, fetchWithTimeout } = require("./_guard");
+const { userFromRequest, checkAndRecordUsage, rest } = require("./_supabase");
 
 function cleanTitle(t = "") {
   return t.split(/[|\-–—:]/)[0].trim().slice(0, 80) || "Local business";
@@ -131,7 +132,19 @@ module.exports = async (req, res) => {
   if (!guard(req, res, { route: "leads", perIpPerHour: 5, globalPerDay: 200 })) return;
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    res.status(200).json(await findLeads(body));
+    const user = await userFromRequest(req);
+    let quota = null;
+    if (user) {
+      quota = await checkAndRecordUsage(user, "lead_search");
+      if (!quota.ok) return res.status(429).json({ error: quota.error, quota });
+    }
+    const result = await findLeads(body);
+    if (user && !result.demo) {
+      rest("lead_searches", { method: "POST", body: JSON.stringify({
+        user_id: user.id, niche: cleanText(body.niche, 60), city: cleanText(body.city, 60),
+        service: cleanText(body.service, 80), results: result.leads }) }).catch(() => {});
+    }
+    res.status(200).json({ ...result, quota, signedIn: Boolean(user) });
   } catch (e) {
     res.status(400).json({ error: e.message || "Search failed. Try another niche or city." });
   }

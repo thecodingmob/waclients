@@ -5,6 +5,8 @@
 
 const CONTEXT_BASE = "https://api.context.dev/v1";
 const { guard, cacheGet, cacheSet, cleanText, fetchWithTimeout } = require("./_guard");
+const { userFromRequest, checkAndRecordUsage, rest } = require("./_supabase");
+const crypto = require("crypto");
 
 function cleanDomain(input) {
   let value = String(input || "").trim();
@@ -155,8 +157,24 @@ module.exports = async (req, res) => {
   if (!guard(req, res, { route: "pitch", perIpPerHour: 5, globalPerDay: 100 })) return;
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const user = await userFromRequest(req);
+    let quota = null;
+    if (user) {
+      quota = await checkAndRecordUsage(user, "pitch");
+      if (!quota.ok) return res.status(429).json({ error: quota.error, quota });
+    }
     const pitch = await generatePitch(body);
-    res.status(200).json(pitch);
+    let slug = null;
+    if (user && !pitch.demo) {
+      slug = crypto.randomBytes(6).toString("base64url").toLowerCase();
+      const paid = quota && quota.plan !== "free";
+      await rest("pitches", { method: "POST", body: JSON.stringify({
+        user_id: user.id, slug, prospect_domain: pitch.prospect.domain,
+        payload: { brand: pitch.brand, prospect: pitch.prospect, analysis: pitch.analysis,
+                   designer: pitch.designer, outreach: pitch.outreach },
+        watermark: !paid }) }).catch(() => { slug = null; });
+    }
+    res.status(200).json({ ...pitch, quota, slug, signedIn: Boolean(user) });
   } catch (err) {
     res.status(err.status || 502).json({ error: err.message || "Generation failed" });
   }

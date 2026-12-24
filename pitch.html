@@ -7,8 +7,12 @@ body{font-family:system-ui;margin:0;background:#fff8ec;color:#12251c}.wrap{max-w
 <p class="fine">Made with Sendpitch. If you do not want messages like this, reply STOP to the sender and they must not contact you again.</p></div>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-try{
- const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+async function loadPitch(){
+ const slug=new URLSearchParams(location.search).get("s");
+ if(slug){const r=await fetch("/api/pitch-view?slug="+encodeURIComponent(slug));const j=await r.json();if(!r.ok)throw new Error(j.error);return j.payload;}
+ return JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+}
+loadPitch().then(d=>{
  try{const k="sendpitch-funnel";const f=JSON.parse(localStorage.getItem(k)||"{}");f.pitch_opened=(f.pitch_opened||0)+1;localStorage.setItem(k,JSON.stringify(f));}catch(e){}
  const wa=String(d.designer.whatsapp||"").replace(/\D/g,"");
  const msg="Hello"+(d.designer.name?" "+d.designer.name:"")+", I saw the homepage preview for "+d.brand.name+(d.designer.price?" ("+d.designer.price+")":"")+". I want this website.";
@@ -17,5 +21,5 @@ try{
  ${d.prospect.screenshot?`<img class="shot" src="${esc(d.prospect.screenshot)}" alt="Current homepage">`:""}
  <h2>What we would fix</h2><ul>${d.analysis.problems.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
  ${wa?`<p><a class="btn" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">Build this${d.designer.price?" for "+esc(d.designer.price):""} →</a></p>`:"<p>Reply to the sender on WhatsApp to build this.</p>"}`;
-}catch(e){document.getElementById("card").textContent="This pitch link is incomplete. Ask the sender for a fresh link.";}
+}).catch(e=>{document.getElementById("card").textContent="This pitch link is incomplete. Ask the sender for a fresh link.";});
 </script></body></html>

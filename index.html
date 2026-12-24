@@ -183,7 +183,7 @@ document.getElementById("searchForm").addEventListener("submit", async (e) => {
     freelancerName: document.getElementById("freelancerName").value,
   };
   try {
-    const res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", ...spHeaders() }, body: JSON.stringify(payload) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Search failed");
     status.textContent = data.demo
@@ -218,6 +218,37 @@ document.getElementById("searchForm").addEventListener("submit", async (e) => {
   }
 });
 
+
+// --- Sendpitch account (Supabase magic link) ---
+let spConfig=null;
+const spToken=()=>localStorage.getItem("sendpitch-token")||"";
+const spHeaders=()=>spToken()?{Authorization:"Bearer "+spToken()}:{};
+(async()=>{
+  const hash=new URLSearchParams(location.hash.slice(1));
+  if(hash.get("access_token")){localStorage.setItem("sendpitch-token",hash.get("access_token"));history.replaceState(null,"",location.pathname);}
+  try{spConfig=await (await fetch("/api/config")).json();}catch(e){}
+  const status=document.getElementById("accountStatus");
+  if(spToken()){
+    try{
+      const me=await (await fetch("/api/me",{headers:spHeaders()})).json();
+      if(me.email){status.textContent=`Signed in as ${me.email} · ${me.entitlement?.plan||"free"} plan · ${me.usage.lead_search} searches, ${me.usage.pitch} pitches this month`;
+        document.getElementById("loginEmail").hidden=true;document.getElementById("loginBtn").hidden=true;
+        document.getElementById("logoutBtn").hidden=false;}
+      else localStorage.removeItem("sendpitch-token");
+    }catch(e){}
+  }
+  document.getElementById("loginBtn").addEventListener("click",async()=>{
+    const email=document.getElementById("loginEmail").value.trim();
+    if(!email||!spConfig?.supabaseUrl){status.textContent="Enter your email first.";return;}
+    status.textContent="Sending sign-in link…";
+    const r=await fetch(spConfig.supabaseUrl+"/auth/v1/otp",{method:"POST",
+      headers:{apikey:spConfig.supabaseAnonKey,"Content-Type":"application/json"},
+      body:JSON.stringify({email,create_user:true,options:{email_redirect_to:location.origin+"/"}})});
+    status.textContent=r.ok?"Check your email and tap the sign-in link.":"Could not send link. Check the email and try again.";
+  });
+  document.getElementById("logoutBtn").addEventListener("click",()=>{localStorage.removeItem("sendpitch-token");location.reload();});
+})();
+
 // Funnel tracking, stored only in this browser. No personal data sent anywhere.
 const track = (event) => { try { const k="sendpitch-funnel"; const d=JSON.parse(localStorage.getItem(k)||"{}"); d[event]=(d[event]||0)+1; localStorage.setItem(k,JSON.stringify(d)); } catch(e){} };
 track("landing_view");
@@ -228,12 +259,12 @@ document.getElementById("pitchForm").addEventListener("submit", async (e) => {
   btn.disabled=true; btn.textContent="Generating pitch…"; status.textContent=""; box.innerHTML="";
   const payload={prospectUrl:document.getElementById("prospectUrl").value,designerName:document.getElementById("designerName").value,designerPrice:document.getElementById("designerPrice").value,designerWhatsapp:document.getElementById("designerWhatsapp").value};
   try{
-    const res=await fetch("/api/pitch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const res=await fetch("/api/pitch",{method:"POST",headers:{"Content-Type":"application/json",...spHeaders()},body:JSON.stringify(payload)});
     const data=await res.json(); if(!res.ok) throw new Error(data.error||"Generation failed");
     track("free_pitch_generated");
     const shareData={brand:data.brand,prospect:data.prospect,analysis:data.analysis,designer:data.designer,outreach:data.outreach};
     const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(shareData))));
-    const pitchUrl=location.origin+"/pitch.html#d="+encoded;
+    const pitchUrl=data.slug?location.origin+"/pitch.html?s="+data.slug:location.origin+"/pitch.html#d="+encoded;
     const waNumber=String(data.designer.whatsapp||"").replace(/\D/g,"");
     status.textContent=(data.demo?"Demo pitch. ":"Pitch ready for ")+data.brand.name+".";
     box.innerHTML=`<article class="lead" style="margin-top:18px"><h3>${esc(data.brand.name)}</h3>
