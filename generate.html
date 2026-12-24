@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generate pitch — Sendpitch</title><meta name="description" content="Generate a redesign preview, WhatsApp opener and follow-ups from a prospect website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="site"><div class="wrap nav">
+<a class="logo" href="/">Send<span>pitch</span></a>
+<a class="link" href="/find.html">Find clients</a>
+<a class="link" href="/generate.html">Generate pitch</a>
+<a class="link" href="/pricing.html">Pricing</a>
+<a class="link" href="/account.html">Account</a>
+<a class="btn" href="/find.html">Find my clients</a>
+</div></header>
+<main><div class="wrap">
+<p class="kicker">Generate pitch</p>
+<h1>Already have a prospect? Pitch them.</h1>
+<p class="sub">Only the prospect website is required. Your name, price and WhatsApp are optional. WhatsApp is only used so the “Build this” button on the pitch opens a chat with you; it is never sold or shared.</p>
+<form class="panel" id="pitchForm">
+<div class="fields">
+<div><label for="prospectUrl">Prospect website (required)</label><input id="prospectUrl" required placeholder="e.g. example.com"></div>
+<div><label for="designerName">Your name (optional)</label><input id="designerName" placeholder="e.g. Goodness"></div>
+<div><label for="designerPrice">Your website price (optional)</label><input id="designerPrice" placeholder="e.g. $500"></div>
+<div><label for="designerWhatsapp">Your WhatsApp (optional)</label><input id="designerWhatsapp" inputmode="tel" placeholder="e.g. 2348012345678"></div>
+</div>
+<p style="margin:20px 0 0"><button class="btn" type="submit" id="pitchBtn">Generate free pitch</button></p>
+<p class="fine">Free pitch includes a small watermark on the shareable pitch page. Paid founding pitches have no watermark. <a href="/account.html">Sign in</a> to save pitches with clean short links and open tracking.</p>
+</form>
+<p class="status" id="pitchStatus" role="status"></p>
+<div id="pitchResult"></div>
+<section><h2>No prospect yet?</h2>
+<p class="sub">Find local businesses with weak or no website first, then pitch the best one.</p>
+<a class="btn secondary" href="/find.html">Find clients</a></section>
+</div></main>
+<footer class="site"><div class="wrap">
+<span>Sendpitch · sendpitch.cv</span>
+<a href="/find.html">Find clients</a><a href="/generate.html">Generate pitch</a>
+<a href="/pricing.html">Pricing</a><a href="/account.html">Account</a>
+<a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a>
+</div></footer>
+<script src="/app.js"></script>
+<script>
+document.getElementById("pitchForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); SP.track("free_pitch_started");
+  const btn=document.getElementById("pitchBtn"),status=document.getElementById("pitchStatus"),box=document.getElementById("pitchResult");
+  btn.disabled=true;btn.textContent="Generating pitch…";status.textContent="";box.innerHTML="";
+  const payload={prospectUrl:document.getElementById("prospectUrl").value,designerName:document.getElementById("designerName").value,
+    designerPrice:document.getElementById("designerPrice").value,designerWhatsapp:document.getElementById("designerWhatsapp").value};
+  try{
+    const res=await fetch("/api/pitch",{method:"POST",headers:{"Content-Type":"application/json",...SP.headers()},body:JSON.stringify(payload)});
+    const data=await res.json(); if(!res.ok) throw new Error(data.error||"Generation failed");
+    SP.track("free_pitch_generated");
+    const shareData={brand:data.brand,prospect:data.prospect,analysis:data.analysis,designer:data.designer,outreach:data.outreach};
+    const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(shareData))));
+    const pitchUrl=data.slug?location.origin+"/pitch.html?s="+data.slug:location.origin+"/pitch.html#d="+encoded;
+    status.textContent=(data.demo?"Demo pitch. ":"Pitch ready for ")+data.brand.name+"."
+      +(data.quota?` (${data.quota.used}/${data.quota.limit} pitches this month)`:"");
+    box.innerHTML=`<article class="lead" style="margin-top:18px"><h3>${SP.esc(data.brand.name)}</h3>
+      <p class="desc">${SP.esc(data.brand.description||data.prospect.domain)}</p>
+      <ul class="why">${data.analysis.problems.map(p=>`<li>${SP.esc(p)}</li>`).join("")}</ul>
+      <div class="msg">${SP.esc(data.outreach.opener)}</div>
+      <div class="row"><a class="chip wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(data.outreach.opener+"\n\n"+pitchUrl)}">Share on WhatsApp</a>
+      <a class="chip" target="_blank" rel="noopener" href="${pitchUrl}">Open pitch page</a>
+      <button class="chip" id="copyPitchLink">Copy pitch link</button></div>
+      <p class="fine">Made with Sendpitch · sendpitch.cv (free pitch watermark)</p></article>`;
+    box.querySelector(".chip.wa").addEventListener("click",()=>SP.track("whatsapp_share"));
+    document.getElementById("copyPitchLink").addEventListener("click",async(ev)=>{
+      try{await navigator.clipboard.writeText(pitchUrl);ev.target.textContent="Copied ✓";}catch(e){ev.target.textContent="Copy failed";}});
+  }catch(err){status.textContent=err.message;}
+  finally{btn.disabled=false;btn.textContent="Generate free pitch";}
+});
+</script>
+</body></html>

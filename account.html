@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account — Sendpitch</title><meta name="description" content="Sign in, see your plan and usage, saved pitches and funnel counts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="site"><div class="wrap nav">
+<a class="logo" href="/">Send<span>pitch</span></a>
+<a class="link" href="/find.html">Find clients</a>
+<a class="link" href="/generate.html">Generate pitch</a>
+<a class="link" href="/pricing.html">Pricing</a>
+<a class="link" href="/account.html">Account</a>
+<a class="btn" href="/find.html">Find my clients</a>
+</div></header>
+<main><div class="wrap narrow">
+<p class="kicker">Account</p>
+<h1>Your Sendpitch account.</h1>
+<p class="sub" id="accountStatus">Sign in to save leads and pitches. Free plan: 5 searches + 3 pitches a month.</p>
+<form class="panel" id="loginForm">
+<div><label for="loginEmail">Email</label><input id="loginEmail" type="email" required placeholder="you@email.com" autocomplete="email"></div>
+<p style="margin:20px 0 0"><button class="btn" id="loginBtn" type="submit">Email me a sign-in link</button></p>
+<p class="fine">No password. We email you a magic sign-in link.</p>
+</form>
+<div id="accountPanel" hidden>
+<p class="row"><a class="btn" href="/find.html">Find clients</a>
+<a class="btn secondary" href="/generate.html">Generate pitch</a>
+<button class="chip" id="logoutBtn" type="button">Sign out</button></p>
+<section><h2>Saved pitches</h2><ul class="list" id="savedPitches"></ul></section>
+</div>
+<section><h2>My funnel</h2>
+<p class="sub">Stored only in this browser. Mark replies and outcomes as they happen.</p>
+<div class="stats" id="funnelGrid"></div>
+<p class="row" style="margin-top:16px">
+<button class="chip" data-mark="replied">Mark a reply</button>
+<button class="chip" data-mark="won">Mark won</button>
+<button class="chip" data-mark="lost">Mark lost</button></p>
+</section>
+</div></main>
+<footer class="site"><div class="wrap">
+<span>Sendpitch · sendpitch.cv</span>
+<a href="/find.html">Find clients</a><a href="/generate.html">Generate pitch</a>
+<a href="/pricing.html">Pricing</a><a href="/account.html">Account</a>
+<a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a>
+</div></footer>
+<script src="/app.js"></script>
+<script>
+(async () => {
+  const status=document.getElementById("accountStatus");
+  const me=await SP.me();
+  if(me && me.email){
+    status.textContent=`Signed in as ${me.email} · ${me.entitlement?.plan||"free"} plan · ${me.usage.lead_search} searches, ${me.usage.pitch} pitches this month`;
+    document.getElementById("loginForm").hidden=true;
+    document.getElementById("accountPanel").hidden=false;
+    const list=document.getElementById("savedPitches");
+    list.innerHTML=(me.pitches&&me.pitches.length)?me.pitches.map(p=>
+      `<li><a href="/pitch.html?s=${SP.esc(p.slug)}">${SP.esc(p.prospect_domain||p.slug)}</a>
+       <span class="fine">${SP.esc(p.status)} · ${p.opens||0} opens · ${new Date(p.created_at).toLocaleDateString()}</span></li>`).join("")
+      :'<li>No saved pitches yet. <a href="/generate.html">Generate your first pitch</a>.</li>';
+  }
+  document.getElementById("loginForm").addEventListener("submit",async(e)=>{
+    e.preventDefault();
+    const email=document.getElementById("loginEmail").value.trim();
+    const cfg=await SP.config();
+    if(!email||!cfg.supabaseUrl){status.textContent="Enter your email first.";return;}
+    status.textContent="Sending sign-in link…";
+    const r=await fetch(cfg.supabaseUrl+"/auth/v1/otp",{method:"POST",
+      headers:{apikey:cfg.supabaseAnonKey,"Content-Type":"application/json"},
+      body:JSON.stringify({email,create_user:true,options:{email_redirect_to:location.origin+"/account.html"}})});
+    status.textContent=r.ok?"Check your email and tap the sign-in link.":"Could not send link. Check the email and try again.";
+  });
+  document.getElementById("logoutBtn").addEventListener("click",()=>{localStorage.removeItem("sendpitch-token");location.reload();});
+  const labels={landing_view:"Landing views",lead_search_started:"Lead searches",free_pitch_started:"Pitches started",
+    free_pitch_generated:"Pitches generated",whatsapp_share:"WhatsApp shares",pitch_opened:"Pitch opens (this device)",
+    replied:"Replied",won:"Won",lost:"Lost"};
+  const render=()=>{let d={};try{d=JSON.parse(localStorage.getItem("sendpitch-funnel")||"{}")}catch(e){}
+    document.getElementById("funnelGrid").innerHTML=Object.entries(labels)
+      .map(([k,v])=>`<div class="stat"><span class="num">${d[k]||0}</span>${v}</div>`).join("");};
+  document.querySelectorAll("[data-mark]").forEach(b=>b.addEventListener("click",()=>{
+    let d={};try{d=JSON.parse(localStorage.getItem("sendpitch-funnel")||"{}")}catch(e){}
+    d[b.dataset.mark]=(d[b.dataset.mark]||0)+1;localStorage.setItem("sendpitch-funnel",JSON.stringify(d));render();}));
+  render();
+})();
+</script>
+</body></html>

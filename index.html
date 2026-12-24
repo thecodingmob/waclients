@@ -1,295 +1,57 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sendpitch — Find clients. Pitch them on WhatsApp.</title>
-<link rel="canonical" href="https://sendpitch.cv/">
-<meta name="description" content="Find local businesses with weak or no website, then generate a redesign pitch preview and WhatsApp messages for them. One bundle, pay once, not monthly.">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sendpitch — Find clients. Pitch them on WhatsApp.</title><meta name="description" content="Find local businesses with weak or no website, then generate a redesign pitch preview and WhatsApp messages for them. One bundle, pay once, not monthly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{--cream:#fff8ec;--ink:#12251c;--green:#0c5b3e;--lime:#b8e62e;--coral:#ff6b4a;--card:#ffffff;--muted:#5c6b62;--line:#e7ddc8}
-  *{box-sizing:border-box} html{scroll-behavior:smooth}
-  body{margin:0;font-family:"Instrument Sans",system-ui,sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden}
-  h1,h2,h3,.logo{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.5px}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-  header{display:flex;align-items:center;gap:14px;padding:20px 0}
-  .logo{font-size:28px;font-weight:800;margin-right:auto}.logo span{color:var(--green)}
-  .pill{background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;font-size:14px}
-  .hero{padding:34px 0 10px}
-  .kicker{display:inline-block;background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;transform:rotate(-1.5deg)}
-  h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:20px 0 16px;max-width:820px}
-  h1 em{font-style:normal;color:var(--green);text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:6px;text-underline-offset:6px}
-  .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0 0 28px}
-  .search{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:22px;box-shadow:8px 8px 0 var(--ink)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:640px){.grid{grid-template-columns:1fr}}
-  label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
-  input{width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;background:#fffdf7}
-  input:focus{outline:3px solid var(--lime);border-color:var(--ink)}
-  .btn{display:inline-block;background:var(--green);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:16px 28px;font-weight:800;font-size:17px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);text-decoration:none}
-  .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
-  .fine{color:var(--muted);font-size:14px;margin-top:12px}
-  #status{font-weight:700;margin:22px 0 0}
-  .leads{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 10px}
-  @media(max-width:760px){.leads{grid-template-columns:1fr}}
-  .lead{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:20px}
-  .lead h3{margin:0 60px 6px 0;font-size:23px}
-  .score{float:right;background:var(--lime);border:2px solid var(--ink);border-radius:999px;font-weight:800;padding:5px 12px}
-  .desc{color:var(--muted);margin:0 0 12px}
-  .why{margin:0 0 14px;padding-left:18px}.why li{margin:3px 0}
-  .row{display:flex;flex-wrap:wrap;gap:9px}
-  .chip{border:2px solid var(--ink);border-radius:999px;padding:9px 15px;font-weight:700;text-decoration:none;color:var(--ink);background:#fff;font-size:14px;cursor:pointer;font-family:inherit}
-  .chip.wa{background:#25d366}
-  .msg{background:#f4efe0;border-radius:12px;padding:13px;font-size:14.5px;margin:14px 0 10px;white-space:pre-wrap}
-  section{padding:52px 0 6px}
-  h2{font-size:clamp(30px,5vw,44px);margin:0 0 14px}
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  @media(max-width:760px){.steps{grid-template-columns:1fr}}
-  .step{background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px}
-  .step b{font-family:"Bricolage Grotesque";font-size:34px;color:var(--coral)}
-  .pricing{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-  @media(max-width:760px){.pricing{grid-template-columns:1fr}}
-  .price{background:var(--ink);color:#fff;border-radius:22px;padding:26px}
-  .price.alt{background:var(--green)}
-  .price .amt{font-family:"Bricolage Grotesque";font-size:52px;font-weight:800}
-  .price ul{padding-left:19px;line-height:1.7}
-  .price .btn{background:var(--lime);color:var(--ink)}
-  footer{padding:44px 0 54px;color:var(--muted);display:flex;flex-wrap:wrap;gap:16px}
-  footer a{color:var(--ink);font-weight:700}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <div class="logo">Wa<span>Clients</span></div>
-    <a class="pill" href="#pricing">Founding pricing</a>
-  </header>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="site"><div class="wrap nav">
+<a class="logo" href="/">Send<span>pitch</span></a>
+<a class="link" href="/find.html">Find clients</a>
+<a class="link" href="/generate.html">Generate pitch</a>
+<a class="link" href="/pricing.html">Pricing</a>
+<a class="link" href="/account.html">Account</a>
+<a class="btn" href="/find.html">Find my clients</a>
+</div></header>
+<main><div class="wrap">
+<p class="kicker">For freelancers who hate cold outreach</p>
+<h1>Find clients.<br>Pitch them on WhatsApp.</h1>
+<p class="sub">Sendpitch finds local businesses with weak or no website and their contact route, then turns one into a redesign preview with a WhatsApp opener and follow-ups. One founding bundle, pay once.</p>
+<p class="row"><a class="btn" href="/find.html">Find my clients</a>
+<a class="btn secondary" href="/generate.html">Generate a pitch</a></p>
+<p class="fine">First search free, no card. Free plan: 5 searches + 3 pitches a month when you sign in.</p>
 
-  <section id="account" style="padding:18px 0 0">
-    <div class="search" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <strong>Account</strong>
-      <span id="accountStatus">Sign in to save leads and pitches. Free plan: 5 searches + 3 pitches a month.</span>
-      <input id="loginEmail" type="email" placeholder="you@email.com" style="flex:1;min-width:180px">
-      <button class="btn" id="loginBtn" type="button">Email me a sign-in link</button>
-      <button class="chip" id="logoutBtn" type="button" hidden>Sign out</button>
-    </div>
-  </section>
+<section><h2>How it works</h2>
+<div class="grid">
+<div class="card"><p class="step-num">STEP 1</p><h3>Pick niche + city</h3><p>Salons in Lagos. Dentists in Austin. Any local business type, any city.</p></div>
+<div class="card"><p class="step-num">STEP 2</p><h3>Get scored leads</h3><p>Businesses ranked by pitch potential: WhatsApp contact, social-only presence, weak website.</p></div>
+<div class="card"><p class="step-num">STEP 3</p><h3>Send the pitch</h3><p>Generate a redesign preview and ready WhatsApp opener, then send it where clients already reply.</p></div>
+</div></section>
 
-  <div class="hero">
-    <span class="kicker">For freelancers who hate cold outreach</span>
-    <h1>Find clients. <em>Pitch them on WhatsApp.</em></h1>
-    <p class="sub">Sendpitch finds businesses with weak or no website and their contact route. then turns one into a redesign preview with WhatsApp opener and follow-ups. One founding bundle, pay once.</p>
+<section><h2>See the exact output first</h2>
+<p class="sub">Sample only, clearly labelled. No signup needed to judge it.</p>
+<div class="grid two">
+<div class="card"><h3>Lead found</h3><p><strong>Sample Salon, Lagos — 85/100.</strong> Only Instagram/WhatsApp presence, no real website. WhatsApp contact found.</p></div>
+<div class="card"><h3>Problems found</h3><p>No phone or WhatsApp contact easy to find on the homepage. No clear call to action. Very little heading structure.</p></div>
+<div class="card"><h3>Redesign mockup</h3><p>New homepage in their brand colours: nav, split hero, services, contact strip, “Build this” button opening WhatsApp to you.</p></div>
+<div class="card"><h3>WhatsApp opener</h3><p>“Hello Sample Salon team. I looked at your website and made a free preview of how your homepage could look, using your own brand. Want me to send the full version here on WhatsApp?”</p></div>
+<div class="card"><h3>Follow-ups</h3><p>Two polite follow-ups included, ending with a clear opt-out: “Last message from me on this. If a new website is not a priority now, no problem at all.”</p></div>
+<div class="card"><h3>Proposal one-pager</h3><p>Shareable pitch page with preview, problems, your price, and a WhatsApp button. Free pitches carry a small “Made with Sendpitch” watermark; paid pitches do not.</p></div>
+</div></section>
 
-    <form class="search" id="searchForm">
-      <div class="grid">
-        <div><label for="niche">Business type</label><input id="niche" required placeholder="e.g. dentists, salons, restaurants"></div>
-        <div><label for="city">City</label><input id="city" required placeholder="e.g. Austin, Lagos, London"></div>
-        <div><label for="service">What you sell</label><input id="service" placeholder="e.g. websites that take WhatsApp orders"></div>
-        <div><label for="freelancerName">Your name</label><input id="freelancerName" placeholder="e.g. Goodness"></div>
-      </div>
-      <p style="margin:18px 0 0"><button class="btn" type="submit" id="searchBtn">Find my clients →</button></p>
-      <p class="fine">First search free, no card. Leads come from live web search, so always confirm details before pitching.</p>
-    </form>
-    <p id="status" role="status"></p>
-    <div class="leads" id="leads"></div>
-  </div>
-
-  <section id="sample">
-    <h2>See the exact output first</h2>
-    <p class="sub">Sample only, clearly labelled. No signup needed to judge it.</p>
-    <div class="steps">
-      <div class="step"><h3>1. Lead found</h3><p><b>Sample Salon, Lagos — 85/100</b><br>Only Instagram/WhatsApp presence, no real website. WhatsApp contact found.</p></div>
-      <div class="step"><h3>2. Problems found</h3><p>No phone or WhatsApp contact easy to find on the homepage. No clear call to action. Very little heading structure.</p></div>
-      <div class="step"><h3>3. Redesign mockup</h3><p>New homepage in their brand colours: nav, split hero, services, contact strip, “Build this” button opening WhatsApp to you.</p></div>
-      <div class="step"><h3>4. WhatsApp opener</h3><p>“Hello Sample Salon team. I looked at your website and made a free preview of how your homepage could look, using your own brand. Want me to send the full version here on WhatsApp?”</p></div>
-      <div class="step"><h3>5. Follow-ups</h3><p>Two polite follow-ups included, ending with a clear opt-out: “Last message from me on this. If a new website is not a priority now, no problem at all.”</p></div>
-      <div class="step"><h3>6. Proposal one-pager</h3><p>Shareable pitch page with preview, problems, your price, and a WhatsApp button. Free pitches carry a small “Made with Sendpitch” watermark; paid pitches do not.</p></div>
-    </div>
-  </section>
-
-  <section id="pitch">
-    <h2>Already have a prospect? Pitch them</h2>
-    <p class="sub">Only the prospect website is required. Your name, price and WhatsApp are optional. WhatsApp is only used so the “Build this” button on the pitch opens a chat with you; it is never sold or shared.</p>
-    <form class="search" id="pitchForm">
-      <div class="grid">
-        <div><label for="prospectUrl">Prospect website (required)</label><input id="prospectUrl" required placeholder="e.g. example.com"></div>
-        <div><label for="designerName">Your name (optional)</label><input id="designerName" placeholder="e.g. Goodness"></div>
-        <div><label for="designerPrice">Your website price (optional)</label><input id="designerPrice" placeholder="e.g. $500"></div>
-        <div><label for="designerWhatsapp">Your WhatsApp (optional)</label><input id="designerWhatsapp" inputmode="tel" placeholder="e.g. 2348012345678"></div>
-      </div>
-      <p style="margin:18px 0 0"><button class="btn" type="submit" id="pitchBtn">Generate free pitch →</button></p>
-      <p class="fine">Free pitch includes a small watermark on the shareable pitch page. Paid founding pitches have no watermark.</p>
-    </form>
-    <p id="pitchStatus" role="status" style="font-weight:700"></p>
-    <div id="pitchResult"></div>
-  </section>
-
-  <section>
-    <h2>How it works</h2>
-    <div class="steps">
-      <div class="step"><b>1</b><h3>Pick niche + city</h3><p>Salons in Lagos. Dentists in Austin. Any local business type, any city.</p></div>
-      <div class="step"><b>2</b><h3>Get scored leads</h3><p>Businesses ranked by pitch potential: WhatsApp contact, social-only presence, weak website.</p></div>
-      <div class="step"><b>3</b><h3>Send the opener</h3><p>Copy the ready first message and follow-up, or tap straight into WhatsApp where a number is found.</p></div>
-    </div>
-  </section>
-
-  <section id="pricing">
-    <h2>Pay once. Keep finding clients.</h2>
-    <div class="pricing">
-      <div class="price">
-        <h3>Founding Bundle Lifetime</h3>
-        <div class="amt">$49</div>
-        <p>One payment. No monthly rent.</p>
-        <ul><li>Sendpitch: 100 lead searches a month</li><li>Sendpitch: 20 pitches a month</li><li>WhatsApp openers + follow-ups</li><li>No watermark on pitch pages</li><li>CSV export</li></ul>
-        <a class="btn" href="#searchForm">Try a free search first</a>
-      </div>
-      <div class="price alt">
-        <h3>Agency Bundle Lifetime</h3>
-        <div class="amt">$99</div>
-        <p>One payment for heavier prospecting.</p>
-        <ul><li>Sendpitch: 400 lead searches a month</li><li>Sendpitch: 60 pitches a month</li><li>Everything in Founding</li><li>Priority generation</li></ul>
-        <a class="btn" href="#searchForm">Try a free search first</a>
-      </div>
-    </div>
-    <p class="fine">Founding checkout opens after our first tester round; no fake deadline or seat limit. Prices are in USD. For comparison, Clikiti lists $49/month for 15 pitches and LeadReef lists $49/month for its Pro lead plan, checked December 2026. Lifetime means the lifetime of the product while it operates, for your account. Monthly caps reset on the 1st, unused searches/pitches do not roll over, and after the cap you wait for reset or upgrade. Fair use: no resale, scraping abuse, or bulk unsolicited messaging. 14-day refund conditions are on the refund page.</p>
-  </section>
-
-  <section>
-    <h2>Built by Goodness Itodo</h2>
-    <p class="sub">Frontend developer and founder of BrandME in Ado, Nigeria. I built Sendpitch during Hackmas because freelancers here win clients on WhatsApp, not cold email. Support: message via the WhatsApp number on your pitch page, or reply to your checkout email when founding opens. No fake testimonials yet; the sample above and free search are the proof.</p>
-    <h2>Questions</h2>
-    <div class="steps">
-      <div class="step"><h3>What does lifetime mean?</h3><p>Product lifetime for your account, with monthly caps above. Caps reset monthly, no rollover.</p></div>
-      <div class="step"><h3>Is the free pitch watermarked?</h3><p>Yes, small “Made with Sendpitch” on the shareable pitch page. Paid pitches remove it.</p></div>
-      <div class="step"><h3>Can I track pitch opens?</h3><p>Shareable pitch links record opens on this device dashboard. Full account tracking comes with founding checkout.</p></div>
-    </div>
-    <p class="fine"><a href="/dashboard.html">Open my funnel dashboard</a> — sent, opened, replied, won/lost, stored only in your browser.</p>
-  </section>
-
-  <footer>
-    <span>Sendpitch</span>
-    <a href="/privacy.html">Privacy</a>
-    <a href="/terms.html">Terms</a>
-    <a href="/refund.html">Refunds</a>
-    <span>Found a lead? Pitch them with <a href="https://wapitch.vercel.app">Sendpitch</a></span>
-  </footer>
-</div>
-
-<script>
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-document.getElementById("searchForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById("searchBtn");
-  const status = document.getElementById("status");
-  const box = document.getElementById("leads");
-  btn.disabled = true; btn.textContent = "Searching live businesses…";
-  status.textContent = ""; box.innerHTML = "";
-  const payload = {
-    niche: document.getElementById("niche").value,
-    city: document.getElementById("city").value,
-    service: document.getElementById("service").value,
-    freelancerName: document.getElementById("freelancerName").value,
-  };
-  try {
-    const res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", ...spHeaders() }, body: JSON.stringify(payload) });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Search failed");
-    status.textContent = data.demo
-      ? "Demo mode: sample leads shown. Live search switches on when the Context.dev key is added."
-      : data.leads.length + " leads found for " + payload.niche + " in " + payload.city + ", best pitch first.";
-    box.innerHTML = data.leads.map((l, i) => `
-      <article class="lead">
-        <span class="score">${l.score}/100</span>
-        <h3>${esc(l.name)}</h3>
-        <p class="desc">${esc(l.description || l.domain)}</p>
-        <ul class="why">${(l.why || []).map(w => `<li>${esc(w)}</li>`).join("")}</ul>
-        <div class="row">
-          ${l.phone ? `<a class="chip wa" target="_blank" rel="noopener" href="https://wa.me/${esc(l.phone)}?text=${encodeURIComponent(l.opener)}">WhatsApp them</a>` : ""}
-          ${l.url ? `<a class="chip" target="_blank" rel="noopener" href="${esc(l.url)}">View source</a>` : ""}
-          <button class="chip" data-copy="${i}-opener">Copy opener</button>
-          <button class="chip" data-copy="${i}-follow">Copy follow-up</button>
-        </div>
-        <div class="msg" id="msg-${i}-opener">${esc(l.opener)}</div>
-        <div class="msg" id="msg-${i}-follow" hidden>${esc(l.follow)}</div>
-      </article>`).join("");
-    box.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
-      const el = document.getElementById("msg-" + b.dataset.copy);
-      el.hidden = false;
-      try { await navigator.clipboard.writeText(el.textContent); b.textContent = "Copied ✓"; }
-      catch { b.textContent = "Select and copy above"; }
-      setTimeout(() => b.textContent = b.dataset.copy.endsWith("follow") ? "Copy follow-up" : "Copy opener", 1800);
-    }));
-  } catch (err) {
-    status.textContent = err.message + " Check the niche and city, then try again.";
-  } finally {
-    btn.disabled = false; btn.textContent = "Find my clients →";
-  }
-});
-
-
-// --- Sendpitch account (Supabase magic link) ---
-let spConfig=null;
-const spToken=()=>localStorage.getItem("sendpitch-token")||"";
-const spHeaders=()=>spToken()?{Authorization:"Bearer "+spToken()}:{};
-(async()=>{
-  const hash=new URLSearchParams(location.hash.slice(1));
-  if(hash.get("access_token")){localStorage.setItem("sendpitch-token",hash.get("access_token"));history.replaceState(null,"",location.pathname);}
-  try{spConfig=await (await fetch("/api/config")).json();}catch(e){}
-  const status=document.getElementById("accountStatus");
-  if(spToken()){
-    try{
-      const me=await (await fetch("/api/me",{headers:spHeaders()})).json();
-      if(me.email){status.textContent=`Signed in as ${me.email} · ${me.entitlement?.plan||"free"} plan · ${me.usage.lead_search} searches, ${me.usage.pitch} pitches this month`;
-        document.getElementById("loginEmail").hidden=true;document.getElementById("loginBtn").hidden=true;
-        document.getElementById("logoutBtn").hidden=false;}
-      else localStorage.removeItem("sendpitch-token");
-    }catch(e){}
-  }
-  document.getElementById("loginBtn").addEventListener("click",async()=>{
-    const email=document.getElementById("loginEmail").value.trim();
-    if(!email||!spConfig?.supabaseUrl){status.textContent="Enter your email first.";return;}
-    status.textContent="Sending sign-in link…";
-    const r=await fetch(spConfig.supabaseUrl+"/auth/v1/otp",{method:"POST",
-      headers:{apikey:spConfig.supabaseAnonKey,"Content-Type":"application/json"},
-      body:JSON.stringify({email,create_user:true,options:{email_redirect_to:location.origin+"/"}})});
-    status.textContent=r.ok?"Check your email and tap the sign-in link.":"Could not send link. Check the email and try again.";
-  });
-  document.getElementById("logoutBtn").addEventListener("click",()=>{localStorage.removeItem("sendpitch-token");location.reload();});
-})();
-
-// Funnel tracking, stored only in this browser. No personal data sent anywhere.
-const track = (event) => { try { const k="sendpitch-funnel"; const d=JSON.parse(localStorage.getItem(k)||"{}"); d[event]=(d[event]||0)+1; localStorage.setItem(k,JSON.stringify(d)); } catch(e){} };
-track("landing_view");
-document.getElementById("searchForm").addEventListener("submit", () => track("lead_search_started"));
-document.getElementById("pitchForm").addEventListener("submit", async (e) => {
-  e.preventDefault(); track("free_pitch_started");
-  const btn=document.getElementById("pitchBtn"), status=document.getElementById("pitchStatus"), box=document.getElementById("pitchResult");
-  btn.disabled=true; btn.textContent="Generating pitch…"; status.textContent=""; box.innerHTML="";
-  const payload={prospectUrl:document.getElementById("prospectUrl").value,designerName:document.getElementById("designerName").value,designerPrice:document.getElementById("designerPrice").value,designerWhatsapp:document.getElementById("designerWhatsapp").value};
-  try{
-    const res=await fetch("/api/pitch",{method:"POST",headers:{"Content-Type":"application/json",...spHeaders()},body:JSON.stringify(payload)});
-    const data=await res.json(); if(!res.ok) throw new Error(data.error||"Generation failed");
-    track("free_pitch_generated");
-    const shareData={brand:data.brand,prospect:data.prospect,analysis:data.analysis,designer:data.designer,outreach:data.outreach};
-    const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(shareData))));
-    const pitchUrl=data.slug?location.origin+"/pitch.html?s="+data.slug:location.origin+"/pitch.html#d="+encoded;
-    const waNumber=String(data.designer.whatsapp||"").replace(/\D/g,"");
-    status.textContent=(data.demo?"Demo pitch. ":"Pitch ready for ")+data.brand.name+".";
-    box.innerHTML=`<article class="lead" style="margin-top:18px"><h3>${esc(data.brand.name)}</h3>
-      <p class="desc">${esc(data.brand.description||data.prospect.domain)}</p>
-      <ul class="why">${data.analysis.problems.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
-      <div class="msg">${esc(data.outreach.opener)}</div>
-      <div class="row"><a class="chip wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(data.outreach.opener+"\n\n"+pitchUrl)}">Share on WhatsApp</a>
-      <a class="chip" target="_blank" rel="noopener" href="${pitchUrl}">Open pitch page</a>
-      <button class="chip" id="copyPitchLink">Copy pitch link</button></div>
-      <p class="fine">Made with Sendpitch · sendpitch.cv (free pitch watermark)</p></article>`;
-    box.querySelector(".chip.wa").addEventListener("click",()=>track("whatsapp_share"));
-    document.getElementById("copyPitchLink").addEventListener("click",async(ev)=>{try{await navigator.clipboard.writeText(pitchUrl);ev.target.textContent="Copied ✓";}catch(e){ev.target.textContent="Copy failed";}});
-  }catch(err){status.textContent=err.message;}
-  finally{btn.disabled=false;btn.textContent="Generate free pitch →";}
-});
-</script>
-</body>
-</html>
+<section><h2>Built by Goodness Itodo</h2>
+<p class="sub">Frontend developer and founder of BrandME in Ado, Nigeria. I built Sendpitch during Hackmas because freelancers here win clients on WhatsApp, not cold email. Support: message via the WhatsApp number on your pitch page, or reply to your checkout email when founding opens. No fake testimonials yet; the sample above and free search are the proof.</p>
+<p class="row"><a class="btn" href="/find.html">Try a free search</a>
+<a class="btn secondary" href="/pricing.html">See founding pricing</a></p>
+</section>
+</div></main>
+<footer class="site"><div class="wrap">
+<span>Sendpitch · sendpitch.cv</span>
+<a href="/find.html">Find clients</a><a href="/generate.html">Generate pitch</a>
+<a href="/pricing.html">Pricing</a><a href="/account.html">Account</a>
+<a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a>
+</div></footer>
+<script src="/app.js"></script>
+<script>SP.track("landing_view");</script>
+</body></html>

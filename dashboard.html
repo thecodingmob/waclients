@@ -1,15 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My funnel — Sendpitch</title><style>
-body{font-family:system-ui;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.6;color:#12251c;background:#fff8ec}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.card{background:#fff;border:2px solid #12251c;border-radius:16px;padding:18px}.num{font-size:36px;font-weight:800}
-button{font:inherit;font-weight:700;border:2px solid #12251c;border-radius:999px;padding:10px 18px;background:#b8e62e;cursor:pointer}a{color:#0c5b3e;font-weight:700}
-</style></head><body><h1>My funnel</h1><p>Stored only in this browser. Mark replies and outcomes as they happen.</p>
-<div class="grid" id="grid"></div>
-<p><button data-mark="replied">Mark a reply</button> <button data-mark="won">Mark won</button> <button data-mark="lost">Mark lost</button></p>
-<p><a href="/">Back to Sendpitch</a></p>
-<script>
-const labels={landing_view:"Landing views",lead_search_started:"Lead searches",free_pitch_started:"Pitches started",free_pitch_generated:"Pitches generated",whatsapp_share:"WhatsApp shares",pitch_opened:"Pitch opens (this device)",replied:"Replied",won:"Won",lost:"Lost"};
-function render(){let d={};try{d=JSON.parse(localStorage.getItem("sendpitch-funnel")||"{}")}catch(e){}
-document.getElementById("grid").innerHTML=Object.entries(labels).map(([k,v])=>`<div class="card"><div class="num">${d[k]||0}</div>${v}</div>`).join("");}
-document.querySelectorAll("[data-mark]").forEach(b=>b.addEventListener("click",()=>{let d={};try{d=JSON.parse(localStorage.getItem("sendpitch-funnel")||"{}")}catch(e){}d[b.dataset.mark]=(d[b.dataset.mark]||0)+1;localStorage.setItem("sendpitch-funnel",JSON.stringify(d));render();}));
-render();
-</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=/account.html">
+<title>Account — Sendpitch</title><link rel="canonical" href="https://sendpitch.cv/account.html">
+</head><body><p>Your dashboard moved to <a href="/account.html">your account page</a>.</p>
+<script>location.replace("/account.html");</script></body></html>
