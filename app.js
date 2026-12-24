@@ -11,14 +11,30 @@
   const headers = () => token() ? { Authorization: "Bearer " + token() } : {};
   let configPromise = null;
   const config = () => configPromise || (configPromise = fetch("/api/config").then(r => r.json()).catch(() => ({})));
-  const me = async () => {
+  let mePromise = null;
+  const me = () => mePromise || (mePromise = (async () => {
     if (!token()) return null;
     try {
       const r = await fetch("/api/me", { headers: headers() });
       if (!r.ok) { localStorage.removeItem("sendpitch-token"); return null; }
       return await r.json();
     } catch (e) { return null; }
-  };
+  })());
+  // Show the Admin link in nav only to super users (server still enforces).
+  if (token()) me().then(m => {
+    if (!m || !m.isAdmin) return;
+    const add = (container, cls, before) => {
+      if (!container || container.querySelector('a[href="/admin.html"]')) return;
+      const a = document.createElement("a");
+      a.className = cls; a.href = "/admin.html"; a.textContent = "Admin";
+      if (location.pathname === "/admin.html") a.setAttribute("aria-current", "page");
+      container.insertBefore(a, before || null);
+    };
+    const nav = document.querySelector(".nav-links");
+    add(nav, "link", nav && nav.querySelector(".nav-cta"));
+    const mobile = document.querySelector(".mobile-menu-inner");
+    add(mobile, "mobile-link", mobile && mobile.querySelector(".mobile-cta"));
+  });
   document.querySelectorAll(".nav a.link, .mobile-link").forEach(a => {
     if (a.getAttribute("href") === location.pathname) a.setAttribute("aria-current", "page");
   });

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Sendpitch</title><meta name="description" content="Sendpitch super-user moderation dashboard.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="site"><div class="wrap nav">
+<a class="logo" href="/">Send<span>pitch</span></a>
+<nav class="nav-links" aria-label="Main">
+<a class="link" href="/find.html">Find clients</a>
+<a class="link" href="/generate.html">Generate pitch</a>
+<a class="link" href="/pricing.html">Pricing</a>
+<a class="link" href="/account.html">Account</a>
+<a class="btn nav-cta" href="/account.html">Create free account</a>
+</nav>
+<button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+<span class="burger-line"></span><span class="burger-line"></span><span class="burger-line"></span>
+</button>
+</div>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile" hidden>
+<div class="wrap mobile-menu-inner">
+<a class="mobile-link" href="/find.html">Find clients</a>
+<a class="mobile-link" href="/generate.html">Generate pitch</a>
+<a class="mobile-link" href="/pricing.html">Pricing</a>
+<a class="mobile-link" href="/account.html">Account</a>
+<a class="btn mobile-cta" href="/account.html">Create free account</a>
+</div>
+</nav>
+</header>
+<main><div class="wrap">
+<p class="kicker">Admin</p>
+<h1>Moderation dashboard.</h1>
+<p class="sub" id="adminStatus">Checking your access…</p>
+<div id="adminGate" class="card gate" hidden>
+<h3>Admin access only</h3>
+<p id="gateText">Sign in with an admin account to moderate Sendpitch.</p>
+<p class="row"><a class="btn" href="/account.html">Go to sign in</a></p>
+</div>
+<div id="adminPanel" hidden>
+<section><h2>Totals</h2><div class="stats" id="totalsGrid"></div>
+<p class="fine">Revenue excludes failed, refunded and cancelled payments.</p></section>
+<section><h2>Recent users</h2><div id="usersList"></div></section>
+<section><h2>Recent pitches</h2><div id="pitchesList"></div></section>
+<section><h2>Recent lead searches</h2><div id="searchesList"></div></section>
+<section><h2>Recent payments</h2><div id="paymentsList"></div></section>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+<span>Sendpitch · sendpitch.cv</span>
+<a href="/find.html">Find clients</a><a href="/generate.html">Generate pitch</a>
+<a href="/pricing.html">Pricing</a><a href="/account.html">Account</a>
+<a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a>
+</div></footer>
+<script src="/app.js"></script>
+<script>
+(async () => {
+  const status = document.getElementById("adminStatus");
+  const gate = document.getElementById("adminGate");
+  const panel = document.getElementById("adminPanel");
+  const esc = SP.esc;
+  const date = v => v ? new Date(v).toLocaleDateString() : "";
+  const money = cents => "$" + ((cents || 0) / 100).toFixed(2);
+
+  async function act(payload, confirmText) {
+    if (!confirm(confirmText)) return;
+    status.textContent = "Working…";
+    const r = await fetch("/api/admin", { method: "POST",
+      headers: { "Content-Type": "application/json", ...SP.headers() },
+      body: JSON.stringify(payload) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { status.textContent = j.error || "Action failed."; return; }
+    status.textContent = j.message || "Done.";
+    load();
+  }
+
+  function render(d) {
+    const t = d.totals;
+    const stats = [[t.users, "Users"], [t.searchesThisMonth, "Searches this month"],
+      [t.pitches, "Pitches"], [t.pitchOpens, "Pitch opens"],
+      [t.payments, "Payments"], [money(t.revenueCents), "Revenue"]];
+    document.getElementById("totalsGrid").innerHTML = stats
+      .map(([n, label]) => `<div class="stat"><span class="num">${esc(n)}</span>${label}</div>`).join("");
+
+    document.getElementById("usersList").innerHTML = d.users.length ? d.users.map(u => `
+      <div class="admin-row">
+        <div class="grow"><strong>${esc(u.email || u.id)}</strong>
+          <span class="badge${u.status !== "active" ? " warn" : ""}">${esc(u.status)}</span><br>
+          <span class="fine">Joined ${date(u.created_at)} · ${u.usage.lead_search} searches, ${u.usage.pitch} pitches this month</span></div>
+        <label class="fine" for="plan-${esc(u.id)}">Plan</label>
+        <select id="plan-${esc(u.id)}" data-plan="${esc(u.id)}">
+          ${["free", "founding", "agency"].map(p =>
+            `<option value="${p}"${p === u.plan ? " selected" : ""}>${p}</option>`).join("")}
+        </select>
+        ${u.status === "active"
+          ? `<button class="chip danger" type="button" data-suspend="${esc(u.id)}" data-email="${esc(u.email || "")}">Suspend</button>`
+          : `<button class="chip" type="button" data-reactivate="${esc(u.id)}" data-email="${esc(u.email || "")}">Reactivate</button>`}
+      </div>`).join("") : '<p class="sub">No users yet.</p>';
+
+    document.getElementById("pitchesList").innerHTML = d.pitches.length ? d.pitches.map(p => `
+      <div class="admin-row">
+        <div class="grow"><a href="/pitch.html?s=${esc(p.slug)}">${esc(p.prospect_domain || p.slug)}</a>
+          <span class="badge">${esc(p.status)}</span><br>
+          <span class="fine">${p.opens || 0} opens · ${date(p.created_at)}${p.ownerEmail ? " · " + esc(p.ownerEmail) : ""} · /pitch.html?s=${esc(p.slug)}</span></div>
+        <button class="chip danger" type="button" data-delete-pitch="${esc(p.slug)}">Delete pitch</button>
+      </div>`).join("") : '<p class="sub">No pitches yet.</p>';
+
+    document.getElementById("searchesList").innerHTML = d.searches.length ? d.searches.map(s => `
+      <div class="admin-row"><div class="grow"><strong>${esc(s.niche)}</strong> in ${esc(s.city)}
+        <br><span class="fine">${esc(s.service || "")} · ${date(s.created_at)}${s.ownerEmail ? " · " + esc(s.ownerEmail) : ""}</span></div></div>`
+      ).join("") : '<p class="sub">No lead searches yet.</p>';
+
+    document.getElementById("paymentsList").innerHTML = d.payments.length ? d.payments.map(p => `
+      <div class="admin-row"><div class="grow"><strong>${money(p.amount_cents)} ${esc(p.currency || "USD")}</strong>
+        <span class="badge">${esc(p.status)}</span><br>
+        <span class="fine">${esc(p.plan || "")} · ${esc(p.provider || "")} ${esc(p.provider_order_id || "")} · ${date(p.created_at)}${p.ownerEmail ? " · " + esc(p.ownerEmail) : ""}</span></div></div>`
+      ).join("") : '<p class="sub">No payments yet. They will appear here once checkout opens.</p>';
+
+    document.querySelectorAll("[data-plan]").forEach(sel => sel.addEventListener("change", () =>
+      act({ action: "set_plan", userId: sel.dataset.plan, plan: sel.value },
+          `Set this user to the ${sel.value} plan? Their monthly caps change immediately.`)));
+    document.querySelectorAll("[data-suspend]").forEach(b => b.addEventListener("click", () =>
+      act({ action: "suspend", userId: b.dataset.suspend },
+          `Suspend ${b.dataset.email || "this user"}? They will be blocked from searches and pitches.`)));
+    document.querySelectorAll("[data-reactivate]").forEach(b => b.addEventListener("click", () =>
+      act({ action: "reactivate", userId: b.dataset.reactivate },
+          `Reactivate ${b.dataset.email || "this user"}?`)));
+    document.querySelectorAll("[data-delete-pitch]").forEach(b => b.addEventListener("click", () =>
+      act({ action: "delete_pitch", slug: b.dataset.deletePitch },
+          "Delete this pitch permanently? Its share link will stop working.")));
+  }
+
+  async function load() {
+    if (!SP.token()) {
+      status.textContent = "Sign in first.";
+      document.getElementById("gateText").textContent = "You are not signed in. Sign in with an admin account to moderate Sendpitch.";
+      gate.hidden = false; panel.hidden = true; return;
+    }
+    const r = await fetch("/api/admin", { headers: SP.headers() });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 || r.status === 403) {
+      status.textContent = j.error || "Admin access only.";
+      document.getElementById("gateText").textContent =
+        "This account is not on the admin list. Admin emails are set in the ADMIN_EMAILS environment variable in Vercel.";
+      gate.hidden = false; panel.hidden = true; return;
+    }
+    if (!r.ok) { status.textContent = j.error || "Could not load the dashboard."; return; }
+    gate.hidden = true; panel.hidden = false;
+    status.textContent = "Signed in as admin. Changes here take effect immediately.";
+    render(j);
+  }
+  load();
+})();
+</script>
+</body></html>

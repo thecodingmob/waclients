@@ -30,10 +30,27 @@ async function rest(path, options = {}) {
   return data;
 }
 const period = () => new Date().toISOString().slice(0, 7);
+// Super-user allowlist from env only, comma-separated, case-insensitive.
+const adminEmails = () => (process.env.ADMIN_EMAILS || "")
+  .split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
+const isAdmin = user => Boolean(user && user.email &&
+  adminEmails().includes(String(user.email).trim().toLowerCase()));
+async function countRows(path) {
+  const res = await fetch(`${URL_()}/rest/v1/${path}`, {
+    headers: { apikey: SERVICE(), Authorization: `Bearer ${SERVICE()}`,
+      Prefer: "count=exact", Range: "0-0" },
+  });
+  if (!res.ok) throw new Error(`Supabase count failed (${res.status})`);
+  const range = res.headers.get("content-range") || "";
+  const total = Number(range.split("/")[1]);
+  return Number.isFinite(total) ? total : 0;
+}
 async function checkAndRecordUsage(user, kind) {
   const ents = await rest(`entitlements?user_id=eq.${user.id}&select=*`);
   const ent = ents && ents[0];
   if (!ent) return { ok: false, error: "No plan found for this account." };
+  if (ent.status && ent.status !== "active") return { ok: false, plan: ent.plan,
+    error: "Your account is suspended. Contact support if you think this is a mistake." };
   const limit = kind === "lead_search" ? ent.lead_searches_per_month : ent.pitches_per_month;
   const rows = await rest(`usage_events?user_id=eq.${user.id}&kind=eq.${kind}&period=eq.${period()}&select=id`);
   const used = rows ? rows.length : 0;
@@ -45,5 +62,5 @@ async function checkAndRecordUsage(user, kind) {
   })});
   return { ok: true, plan: ent.plan, used: used + 1, limit };
 }
-module.exports = { configured, userFromRequest, rest, checkAndRecordUsage, period,
+module.exports = { configured, userFromRequest, rest, checkAndRecordUsage, period, isAdmin, countRows,
   publicConfig: () => ({ supabaseUrl: URL_(), supabaseAnonKey: ANON() }) };
