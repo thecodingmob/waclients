@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WaClients — WhatsApp-ready clients for freelancers</title>
-<meta name="description" content="Pick a niche and city. Get local businesses with weak or no website, their contact route, why to pitch them, and a ready WhatsApp opener. Pay once, not monthly.">
+<title>WaClients + Wapitch — Find clients. Pitch them on WhatsApp.</title>
+<meta name="description" content="Find local businesses with weak or no website, then generate a redesign pitch preview and WhatsApp messages for them. One bundle, pay once, not monthly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -68,8 +68,8 @@
 
   <div class="hero">
     <span class="kicker">For freelancers who hate cold outreach</span>
-    <h1>Find local businesses that need you. <em>Message them on WhatsApp.</em></h1>
-    <p class="sub">Pick a niche and a city. WaClients finds businesses with weak or no website, shows their contact route, scores why they are worth pitching, and writes your first message. Pay once, not $49 every month.</p>
+    <h1>Find clients. <em>Pitch them on WhatsApp.</em></h1>
+    <p class="sub">WaClients finds businesses with weak or no website and their contact route. Wapitch turns one into a redesign preview with WhatsApp opener and follow-ups. One founding bundle, pay once.</p>
 
     <form class="search" id="searchForm">
       <div class="grid">
@@ -85,6 +85,36 @@
     <div class="leads" id="leads"></div>
   </div>
 
+  <section id="sample">
+    <h2>See the exact output first</h2>
+    <p class="sub">Sample only, clearly labelled. No signup needed to judge it.</p>
+    <div class="steps">
+      <div class="step"><h3>1. Lead found</h3><p><b>Sample Salon, Lagos — 85/100</b><br>Only Instagram/WhatsApp presence, no real website. WhatsApp contact found.</p></div>
+      <div class="step"><h3>2. Problems found</h3><p>No phone or WhatsApp contact easy to find on the homepage. No clear call to action. Very little heading structure.</p></div>
+      <div class="step"><h3>3. Redesign mockup</h3><p>New homepage in their brand colours: nav, split hero, services, contact strip, “Build this” button opening WhatsApp to you.</p></div>
+      <div class="step"><h3>4. WhatsApp opener</h3><p>“Hello Sample Salon team. I looked at your website and made a free preview of how your homepage could look, using your own brand. Want me to send the full version here on WhatsApp?”</p></div>
+      <div class="step"><h3>5. Follow-ups</h3><p>Two polite follow-ups included, ending with a clear opt-out: “Last message from me on this. If a new website is not a priority now, no problem at all.”</p></div>
+      <div class="step"><h3>6. Proposal one-pager</h3><p>Shareable pitch page with preview, problems, your price, and a WhatsApp button. Free pitches carry a small “Made with WaClients + Wapitch” watermark; paid pitches do not.</p></div>
+    </div>
+  </section>
+
+  <section id="pitch">
+    <h2>Already have a prospect? Pitch them</h2>
+    <p class="sub">Only the prospect website is required. Your name, price and WhatsApp are optional. WhatsApp is only used so the “Build this” button on the pitch opens a chat with you; it is never sold or shared.</p>
+    <form class="search" id="pitchForm">
+      <div class="grid">
+        <div><label for="prospectUrl">Prospect website (required)</label><input id="prospectUrl" required placeholder="e.g. example.com"></div>
+        <div><label for="designerName">Your name (optional)</label><input id="designerName" placeholder="e.g. Goodness"></div>
+        <div><label for="designerPrice">Your website price (optional)</label><input id="designerPrice" placeholder="e.g. $500"></div>
+        <div><label for="designerWhatsapp">Your WhatsApp (optional)</label><input id="designerWhatsapp" inputmode="tel" placeholder="e.g. 2348012345678"></div>
+      </div>
+      <p style="margin:18px 0 0"><button class="btn" type="submit" id="pitchBtn">Generate free pitch →</button></p>
+      <p class="fine">Free pitch includes a small watermark on the shareable pitch page. Paid founding pitches have no watermark.</p>
+    </form>
+    <p id="pitchStatus" role="status" style="font-weight:700"></p>
+    <div id="pitchResult"></div>
+  </section>
+
   <section>
     <h2>How it works</h2>
     <div class="steps">
@@ -98,21 +128,33 @@
     <h2>Pay once. Keep finding clients.</h2>
     <div class="pricing">
       <div class="price">
-        <h3>Founding Lifetime</h3>
-        <div class="amt">$29</div>
+        <h3>Founding Bundle Lifetime</h3>
+        <div class="amt">$49</div>
         <p>One payment. No monthly rent.</p>
-        <ul><li>100 lead searches a month</li><li>WhatsApp openers + follow-ups</li><li>Lead scoring and why-to-pitch</li><li>CSV export</li></ul>
+        <ul><li>WaClients: 100 lead searches a month</li><li>Wapitch: 20 pitches a month</li><li>WhatsApp openers + follow-ups</li><li>No watermark on pitch pages</li><li>CSV export</li></ul>
         <a class="btn" href="#searchForm">Try a free search first</a>
       </div>
       <div class="price alt">
-        <h3>Agency Lifetime</h3>
-        <div class="amt">$59</div>
+        <h3>Agency Bundle Lifetime</h3>
+        <div class="amt">$99</div>
         <p>One payment for heavier prospecting.</p>
-        <ul><li>400 lead searches a month</li><li>Everything in Founding</li><li>Multiple niches and cities</li><li>Priority generation</li></ul>
+        <ul><li>WaClients: 400 lead searches a month</li><li>Wapitch: 60 pitches a month</li><li>Everything in Founding</li><li>Priority generation</li></ul>
         <a class="btn" href="#searchForm">Try a free search first</a>
       </div>
     </div>
-    <p class="fine">Founding checkout opens after our first tester round. Run a free search, and if the leads are good, you are exactly who founding pricing is for. 14-day refund if it cannot find usable leads for your niche and city.</p>
+    <p class="fine">Founding checkout opens after our first tester round; no fake deadline or seat limit. Prices are in USD. For comparison, Clikiti lists $49/month for 15 pitches and LeadReef lists $49/month for its Pro lead plan, checked December 2026. Lifetime means the lifetime of the product while it operates, for your account. Monthly caps reset on the 1st, unused searches/pitches do not roll over, and after the cap you wait for reset or upgrade. Fair use: no resale, scraping abuse, or bulk unsolicited messaging. 14-day refund conditions are on the refund page.</p>
+  </section>
+
+  <section>
+    <h2>Built by Goodness Itodo</h2>
+    <p class="sub">Frontend developer and founder of BrandME in Ado, Nigeria. I built WaClients + Wapitch during Hackmas because freelancers here win clients on WhatsApp, not cold email. Support: message via the WhatsApp number on your pitch page, or reply to your checkout email when founding opens. No fake testimonials yet; the sample above and free search are the proof.</p>
+    <h2>Questions</h2>
+    <div class="steps">
+      <div class="step"><h3>What does lifetime mean?</h3><p>Product lifetime for your account, with monthly caps above. Caps reset monthly, no rollover.</p></div>
+      <div class="step"><h3>Is the free pitch watermarked?</h3><p>Yes, small “Made with WaClients + Wapitch” on the shareable pitch page. Paid pitches remove it.</p></div>
+      <div class="step"><h3>Can I track pitch opens?</h3><p>Shareable pitch links record opens on this device dashboard. Full account tracking comes with founding checkout.</p></div>
+    </div>
+    <p class="fine"><a href="/dashboard.html">Open my funnel dashboard</a> — sent, opened, replied, won/lost, stored only in your browser.</p>
   </section>
 
   <footer>
@@ -120,6 +162,7 @@
     <a href="/privacy.html">Privacy</a>
     <a href="/terms.html">Terms</a>
     <a href="/refund.html">Refunds</a>
+    <span>Found a lead? Pitch them with <a href="https://wapitch.vercel.app">Wapitch</a></span>
   </footer>
 </div>
 
@@ -172,6 +215,38 @@ document.getElementById("searchForm").addEventListener("submit", async (e) => {
   } finally {
     btn.disabled = false; btn.textContent = "Find my clients →";
   }
+});
+
+// Funnel tracking, stored only in this browser. No personal data sent anywhere.
+const track = (event) => { try { const k="waclients-funnel"; const d=JSON.parse(localStorage.getItem(k)||"{}"); d[event]=(d[event]||0)+1; localStorage.setItem(k,JSON.stringify(d)); } catch(e){} };
+track("landing_view");
+document.getElementById("searchForm").addEventListener("submit", () => track("lead_search_started"));
+document.getElementById("pitchForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); track("free_pitch_started");
+  const btn=document.getElementById("pitchBtn"), status=document.getElementById("pitchStatus"), box=document.getElementById("pitchResult");
+  btn.disabled=true; btn.textContent="Generating pitch…"; status.textContent=""; box.innerHTML="";
+  const payload={prospectUrl:document.getElementById("prospectUrl").value,designerName:document.getElementById("designerName").value,designerPrice:document.getElementById("designerPrice").value,designerWhatsapp:document.getElementById("designerWhatsapp").value};
+  try{
+    const res=await fetch("/api/pitch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const data=await res.json(); if(!res.ok) throw new Error(data.error||"Generation failed");
+    track("free_pitch_generated");
+    const shareData={brand:data.brand,prospect:data.prospect,analysis:data.analysis,designer:data.designer,outreach:data.outreach};
+    const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(shareData))));
+    const pitchUrl=location.origin+"/pitch.html#d="+encoded;
+    const waNumber=String(data.designer.whatsapp||"").replace(/\D/g,"");
+    status.textContent=(data.demo?"Demo pitch. ":"Pitch ready for ")+data.brand.name+".";
+    box.innerHTML=`<article class="lead" style="margin-top:18px"><h3>${esc(data.brand.name)}</h3>
+      <p class="desc">${esc(data.brand.description||data.prospect.domain)}</p>
+      <ul class="why">${data.analysis.problems.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+      <div class="msg">${esc(data.outreach.opener)}</div>
+      <div class="row"><a class="chip wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(data.outreach.opener+"\n\n"+pitchUrl)}">Share on WhatsApp</a>
+      <a class="chip" target="_blank" rel="noopener" href="${pitchUrl}">Open pitch page</a>
+      <button class="chip" id="copyPitchLink">Copy pitch link</button></div>
+      <p class="fine">Made with WaClients + Wapitch (free pitch watermark)</p></article>`;
+    box.querySelector(".chip.wa").addEventListener("click",()=>track("whatsapp_share"));
+    document.getElementById("copyPitchLink").addEventListener("click",async(ev)=>{try{await navigator.clipboard.writeText(pitchUrl);ev.target.textContent="Copied ✓";}catch(e){ev.target.textContent="Copy failed";}});
+  }catch(err){status.textContent=err.message;}
+  finally{btn.disabled=false;btn.textContent="Generate free pitch →";}
 });
 </script>
 </body>

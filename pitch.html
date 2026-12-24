@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your homepage preview</title><style>
+body{font-family:system-ui;margin:0;background:#fff8ec;color:#12251c}.wrap{max-width:820px;margin:0 auto;padding:28px 20px 60px}
+.card{background:#fff;border:2px solid #12251c;border-radius:22px;padding:28px;box-shadow:8px 8px 0 #12251c}
+.btn{display:inline-block;background:#25d366;color:#12251c;font-weight:800;border:2px solid #12251c;border-radius:999px;padding:15px 24px;text-decoration:none}
+.muted{color:#5c6b62}.fine{color:#5c6b62;font-size:14px;margin-top:26px}img.shot{width:100%;border-radius:14px;border:1px solid #e7ddc8}
+</style></head><body><div class="wrap"><div class="card" id="card">Loading pitch…</div>
+<p class="fine">Made with WaClients + Wapitch. If you do not want messages like this, reply STOP to the sender and they must not contact you again.</p></div>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+try{
+ const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+ try{const k="waclients-funnel";const f=JSON.parse(localStorage.getItem(k)||"{}");f.pitch_opened=(f.pitch_opened||0)+1;localStorage.setItem(k,JSON.stringify(f));}catch(e){}
+ const wa=String(d.designer.whatsapp||"").replace(/\D/g,"");
+ const msg="Hello"+(d.designer.name?" "+d.designer.name:"")+", I saw the homepage preview for "+d.brand.name+(d.designer.price?" ("+d.designer.price+")":"")+". I want this website.";
+ document.getElementById("card").innerHTML=`<p class="muted">${esc(d.prospect.domain)}</p><h1>${esc(d.brand.name)}, looking sharp online.</h1>
+ <p>${esc(d.brand.description||"A faster, clearer homepage that turns visitors into WhatsApp conversations.")}</p>
+ ${d.prospect.screenshot?`<img class="shot" src="${esc(d.prospect.screenshot)}" alt="Current homepage">`:""}
+ <h2>What we would fix</h2><ul>${d.analysis.problems.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+ ${wa?`<p><a class="btn" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">Build this${d.designer.price?" for "+esc(d.designer.price):""} →</a></p>`:"<p>Reply to the sender on WhatsApp to build this.</p>"}`;
+}catch(e){document.getElementById("card").textContent="This pitch link is incomplete. Ask the sender for a fresh link.";}
+</script></body></html>
