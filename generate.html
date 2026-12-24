@@ -8,12 +8,27 @@
 </head><body>
 <header class="site"><div class="wrap nav">
 <a class="logo" href="/">Send<span>pitch</span></a>
+<nav class="nav-links" aria-label="Main">
 <a class="link" href="/find.html">Find clients</a>
 <a class="link" href="/generate.html">Generate pitch</a>
 <a class="link" href="/pricing.html">Pricing</a>
 <a class="link" href="/account.html">Account</a>
-<a class="btn" href="/find.html">Find my clients</a>
-</div></header>
+<a class="btn nav-cta" href="/account.html">Create free account</a>
+</nav>
+<button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+<span class="burger-line"></span><span class="burger-line"></span><span class="burger-line"></span>
+</button>
+</div>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile" hidden>
+<div class="wrap mobile-menu-inner">
+<a class="mobile-link" href="/find.html">Find clients</a>
+<a class="mobile-link" href="/generate.html">Generate pitch</a>
+<a class="mobile-link" href="/pricing.html">Pricing</a>
+<a class="mobile-link" href="/account.html">Account</a>
+<a class="btn mobile-cta" href="/account.html">Create free account</a>
+</div>
+</nav>
+</header>
 <main><div class="wrap">
 <p class="kicker">Generate pitch</p>
 <h1>Already have a prospect? Pitch them.</h1>
@@ -26,7 +41,7 @@
 <form class="panel" id="pitchForm">
 <div class="fields">
 <div><label for="prospectUrl">Prospect website (required)</label><input id="prospectUrl" required placeholder="e.g. example.com"></div>
-<div><label for="designerName">Your name (optional)</label><input id="designerName" placeholder="e.g. Goodness"></div>
+<div><label for="designerName">Your name (optional)</label><input id="designerName" placeholder="e.g. Ada"></div>
 <div><label for="designerPrice">Your website price (optional)</label><input id="designerPrice" placeholder="e.g. $500"></div>
 <div><label for="designerWhatsapp">Your WhatsApp (optional)</label><input id="designerWhatsapp" inputmode="tel" placeholder="e.g. 2348012345678"></div>
 </div>
