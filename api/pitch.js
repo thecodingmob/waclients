@@ -158,14 +158,12 @@ module.exports = async (req, res) => {
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const user = await userFromRequest(req);
-    let quota = null;
-    if (user) {
-      quota = await checkAndRecordUsage(user, "pitch");
-      if (!quota.ok) return res.status(429).json({ error: quota.error, quota });
-    }
+    if (!user) return res.status(401).json({ error: "Create a free account to continue." });
+    const quota = await checkAndRecordUsage(user, "pitch");
+    if (!quota.ok) return res.status(429).json({ error: quota.error, quota });
     const pitch = await generatePitch(body);
     let slug = null;
-    if (user && !pitch.demo) {
+    if (!pitch.demo) {
       slug = crypto.randomBytes(6).toString("base64url").toLowerCase();
       const paid = quota && quota.plan !== "free";
       await rest("pitches", { method: "POST", body: JSON.stringify({
@@ -174,7 +172,7 @@ module.exports = async (req, res) => {
                    designer: pitch.designer, outreach: pitch.outreach },
         watermark: !paid }) }).catch(() => { slug = null; });
     }
-    res.status(200).json({ ...pitch, quota, slug, signedIn: Boolean(user) });
+    res.status(200).json({ ...pitch, quota, slug, signedIn: true });
   } catch (err) {
     res.status(err.status || 502).json({ error: err.message || "Generation failed" });
   }

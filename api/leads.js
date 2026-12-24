@@ -133,18 +133,16 @@ module.exports = async (req, res) => {
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const user = await userFromRequest(req);
-    let quota = null;
-    if (user) {
-      quota = await checkAndRecordUsage(user, "lead_search");
-      if (!quota.ok) return res.status(429).json({ error: quota.error, quota });
-    }
+    if (!user) return res.status(401).json({ error: "Create a free account to continue." });
+    const quota = await checkAndRecordUsage(user, "lead_search");
+    if (!quota.ok) return res.status(429).json({ error: quota.error, quota });
     const result = await findLeads(body);
-    if (user && !result.demo) {
+    if (!result.demo) {
       rest("lead_searches", { method: "POST", body: JSON.stringify({
         user_id: user.id, niche: cleanText(body.niche, 60), city: cleanText(body.city, 60),
         service: cleanText(body.service, 80), results: result.leads }) }).catch(() => {});
     }
-    res.status(200).json({ ...result, quota, signedIn: Boolean(user) });
+    res.status(200).json({ ...result, quota, signedIn: true });
   } catch (e) {
     res.status(400).json({ error: e.message || "Search failed. Try another niche or city." });
   }

@@ -22,5 +22,16 @@
   document.querySelectorAll(".nav a.link").forEach(a => {
     if (a.getAttribute("href") === location.pathname) a.setAttribute("aria-current", "page");
   });
-  window.SP = { esc, track, token, headers, config, me };
+  const gate = (formId) => {
+    const form = document.getElementById(formId);
+    const card = document.getElementById("signupGate");
+    if (!form || !card) return;
+    if (!token()) { form.hidden = true; card.hidden = false; }
+  };
+  const showGate = () => {
+    document.querySelectorAll("form.panel").forEach(f => f.hidden = true);
+    const card = document.getElementById("signupGate");
+    if (card) { card.hidden = false; card.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  };
+  window.SP = { esc, track, token, headers, config, me, gate, showGate };
 })();

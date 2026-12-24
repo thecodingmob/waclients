@@ -18,6 +18,11 @@
 <p class="kicker">Generate pitch</p>
 <h1>Already have a prospect? Pitch them.</h1>
 <p class="sub">Only the prospect website is required. Your name, price and WhatsApp are optional. WhatsApp is only used so the “Build this” button on the pitch opens a chat with you; it is never sold or shared.</p>
+<div class="card gate" id="signupGate" hidden>
+<h3>Create a free account to generate pitches</h3>
+<p>Sign up free with your email. Free plan: 3 pitches + 5 lead searches a month, no card needed. Your pitches are saved with clean short links and open tracking.</p>
+<p style="margin-top:16px"><a class="btn" href="/account.html">Create free account</a></p>
+</div>
 <form class="panel" id="pitchForm">
 <div class="fields">
 <div><label for="prospectUrl">Prospect website (required)</label><input id="prospectUrl" required placeholder="e.g. example.com"></div>
@@ -25,8 +30,8 @@
 <div><label for="designerPrice">Your website price (optional)</label><input id="designerPrice" placeholder="e.g. $500"></div>
 <div><label for="designerWhatsapp">Your WhatsApp (optional)</label><input id="designerWhatsapp" inputmode="tel" placeholder="e.g. 2348012345678"></div>
 </div>
-<p style="margin:20px 0 0"><button class="btn" type="submit" id="pitchBtn">Generate free pitch</button></p>
-<p class="fine">Free pitch includes a small watermark on the shareable pitch page. Paid founding pitches have no watermark. <a href="/account.html">Sign in</a> to save pitches with clean short links and open tracking.</p>
+<p style="margin:20px 0 0"><button class="btn" type="submit" id="pitchBtn">Generate pitch</button></p>
+<p class="fine">Free plan after signup: 3 pitches + 5 lead searches a month. Free pitches include a small watermark; paid founding pitches have no watermark.</p>
 </form>
 <p class="status" id="pitchStatus" role="status"></p>
 <div id="pitchResult"></div>
@@ -42,6 +47,7 @@
 </div></footer>
 <script src="/app.js"></script>
 <script>
+SP.gate("pitchForm");
 document.getElementById("pitchForm").addEventListener("submit", async (e) => {
   e.preventDefault(); SP.track("free_pitch_started");
   const btn=document.getElementById("pitchBtn"),status=document.getElementById("pitchStatus"),box=document.getElementById("pitchResult");
@@ -50,7 +56,7 @@ document.getElementById("pitchForm").addEventListener("submit", async (e) => {
     designerPrice:document.getElementById("designerPrice").value,designerWhatsapp:document.getElementById("designerWhatsapp").value};
   try{
     const res=await fetch("/api/pitch",{method:"POST",headers:{"Content-Type":"application/json",...SP.headers()},body:JSON.stringify(payload)});
-    const data=await res.json(); if(!res.ok) throw new Error(data.error||"Generation failed");
+    const data=await res.json(); if(res.status===401){SP.showGate();throw new Error(data.error||"Create a free account to continue.");} if(!res.ok) throw new Error(data.error||"Generation failed");
     SP.track("free_pitch_generated");
     const shareData={brand:data.brand,prospect:data.prospect,analysis:data.analysis,designer:data.designer,outreach:data.outreach};
     const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(shareData))));
@@ -69,7 +75,7 @@ document.getElementById("pitchForm").addEventListener("submit", async (e) => {
     document.getElementById("copyPitchLink").addEventListener("click",async(ev)=>{
       try{await navigator.clipboard.writeText(pitchUrl);ev.target.textContent="Copied ✓";}catch(e){ev.target.textContent="Copy failed";}});
   }catch(err){status.textContent=err.message;}
-  finally{btn.disabled=false;btn.textContent="Generate free pitch";}
+  finally{btn.disabled=false;btn.textContent="Generate pitch";}
 });
 </script>
 </body></html>

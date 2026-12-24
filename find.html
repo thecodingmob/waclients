@@ -18,6 +18,11 @@
 <p class="kicker">Find clients</p>
 <h1>Local businesses that need you.</h1>
 <p class="sub">Pick a niche and a city. Sendpitch finds businesses with weak or no website, shows their contact route, scores why they are worth pitching, and writes your first message.</p>
+<div class="card gate" id="signupGate" hidden>
+<h3>Create a free account to find clients</h3>
+<p>Sign up free with your email. Free plan: 5 lead searches + 3 pitches a month, no card needed. Your searches and pitches are saved to your account.</p>
+<p style="margin-top:16px"><a class="btn" href="/account.html">Create free account</a></p>
+</div>
 <form class="panel" id="searchForm">
 <div class="fields">
 <div><label for="niche">Business type</label><input id="niche" required placeholder="e.g. dentists, salons, restaurants"></div>
@@ -26,7 +31,7 @@
 <div><label for="freelancerName">Your name</label><input id="freelancerName" placeholder="e.g. Goodness"></div>
 </div>
 <p style="margin:20px 0 0"><button class="btn" type="submit" id="searchBtn">Find my clients</button></p>
-<p class="fine">First search free, no card. Leads come from live web search, so always confirm details before pitching. <a href="/account.html">Sign in</a> to save searches and track your monthly usage.</p>
+<p class="fine">Free plan after signup: 5 searches + 3 pitches a month. Leads come from live web search, so always confirm details before pitching.</p>
 </form>
 <p class="status" id="status" role="status"></p>
 <div class="leads" id="leads"></div>
@@ -42,6 +47,7 @@
 </div></footer>
 <script src="/app.js"></script>
 <script>
+SP.gate("searchForm");
 document.getElementById("searchForm").addEventListener("submit", async (e) => {
   e.preventDefault(); SP.track("lead_search_started");
   const btn=document.getElementById("searchBtn"),status=document.getElementById("status"),box=document.getElementById("leads");
@@ -50,7 +56,7 @@ document.getElementById("searchForm").addEventListener("submit", async (e) => {
     service:document.getElementById("service").value,freelancerName:document.getElementById("freelancerName").value};
   try{
     const res=await fetch("/api/leads",{method:"POST",headers:{"Content-Type":"application/json",...SP.headers()},body:JSON.stringify(payload)});
-    const data=await res.json(); if(!res.ok) throw new Error(data.error||"Search failed");
+    const data=await res.json(); if(res.status===401){SP.showGate();throw new Error(data.error||"Create a free account to continue.");} if(!res.ok) throw new Error(data.error||"Search failed");
     status.textContent=data.demo?"Demo mode: sample leads shown. Live search switches on when the Context.dev key is added."
       :data.leads.length+" leads found for "+payload.niche+" in "+payload.city+", best pitch first."
       +(data.quota?` (${data.quota.used}/${data.quota.limit} searches this month)`:"");
