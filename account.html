@@ -35,8 +35,10 @@
 <p class="sub" id="accountStatus">Sign in to save leads and pitches. Free plan: 5 searches + 3 pitches a month.</p>
 <form class="panel" id="loginForm">
 <div><label for="loginEmail">Email</label><input id="loginEmail" type="email" required placeholder="you@email.com" autocomplete="email"></div>
-<p style="margin:20px 0 0"><button class="btn" id="loginBtn" type="submit">Email me a sign-in link</button></p>
-<p class="fine">No password. We email you a magic sign-in link.</p>
+<div style="margin-top:14px"><label for="loginPassword">Password</label><input id="loginPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password"></div>
+<p class="row" style="margin:20px 0 0"><button class="btn" id="passwordBtn" type="button">Sign in / Create account</button>
+<button class="btn secondary" id="loginBtn" type="submit">Email me a sign-in link</button></p>
+<p class="fine">Use a password for instant access, or get a magic sign-in link by email.</p>
 </form>
 <div id="accountPanel" hidden>
 <p class="row"><a class="btn" href="/find.html">Find clients</a>
@@ -82,6 +84,23 @@
     if(r.ok){status.style.color="";status.textContent="Check your email and tap the sign-in link.";}
     else{status.style.color="#c81e1e";status.style.fontWeight="700";
       status.textContent="Could not send link: "+(j.msg||j.message||j.error_description||j.error||("error "+r.status))+". Screenshot this message.";}
+  });
+  document.getElementById("passwordBtn").addEventListener("click",async()=>{
+    const email=document.getElementById("loginEmail").value.trim();
+    const password=document.getElementById("loginPassword").value;
+    const cfg=await SP.config();
+    if(!email||password.length<6){status.style.color="#c81e1e";status.style.fontWeight="700";status.textContent="Enter your email and a password of at least 6 characters.";return;}
+    status.style.color="";status.textContent="Signing you in…";
+    const headers={apikey:cfg.supabaseAnonKey,"Content-Type":"application/json"};
+    let r=await fetch(cfg.supabaseUrl+"/auth/v1/token?grant_type=password",{method:"POST",headers,body:JSON.stringify({email,password})});
+    let j=await r.json().catch(()=>({}));
+    if(!r.ok){
+      r=await fetch(cfg.supabaseUrl+"/auth/v1/signup",{method:"POST",headers,body:JSON.stringify({email,password})});
+      j=await r.json().catch(()=>({}));
+    }
+    if(j.access_token){localStorage.setItem("sendpitch-token",j.access_token);location.reload();return;}
+    status.style.color="#c81e1e";status.style.fontWeight="700";
+    status.textContent="Could not sign in: "+(j.msg||j.message||j.error_description||j.error||"check email/password, or confirm your email first")+".";
   });
   document.getElementById("logoutBtn").addEventListener("click",()=>{localStorage.removeItem("sendpitch-token");location.reload();});
 })();
