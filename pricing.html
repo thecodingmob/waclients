@@ -37,6 +37,7 @@
 <div class="card price"><h3>Founding Bundle Lifetime</h3><div class="amt">₦75,000</div>
 <p>$49 equivalent. One payment. No monthly rent.</p>
 <ul><li>100 lead searches a month</li><li>20 pitches a month</li><li>WhatsApp openers + follow-ups</li><li>No watermark on pitch pages</li><li>Saved pitches with open tracking</li></ul>
+<p class="fine" id="checkoutStatus" role="status" style="font-weight:700;min-height:24px"></p>
 <button class="btn checkout-btn" type="button" data-plan="founding">Get Founding — ₦75,000</button></div>
 <div class="card price"><h3>Agency Bundle Lifetime</h3><div class="amt">₦150,000</div>
 <p>$99 equivalent. One payment for heavier prospecting.</p>
@@ -60,12 +61,11 @@
 </div></footer>
 <script src="/app.js"></script>
 
-<p class="fine" id="checkoutStatus" role="status"></p>
 <script>
 document.querySelectorAll(".checkout-btn").forEach(btn=>btn.addEventListener("click",async()=>{
   const status=document.getElementById("checkoutStatus");
   if(!window.SP || !SP.token()){ location.href="/account.html"; return; }
-  btn.disabled=true; status.textContent="Opening secure Paystack checkout…";
+  btn.disabled=true; btn.textContent="Opening Paystack…"; status.textContent="Opening secure Paystack checkout…"; status.scrollIntoView({behavior:"smooth",block:"center"});
   try{
     const r=await fetch("/api/checkout",{method:"POST",
       headers:{"Content-Type":"application/json",...SP.headers()},
@@ -74,7 +74,7 @@ document.querySelectorAll(".checkout-btn").forEach(btn=>btn.addEventListener("cl
     if(r.status===401){ location.href="/account.html"; return; }
     if(!r.ok || !data.authorization_url) throw new Error(data.error||"Checkout could not start.");
     location.href=data.authorization_url;
-  }catch(e){ status.textContent=e.message; btn.disabled=false; }
+  }catch(e){ status.textContent=e.message; btn.disabled=false; btn.textContent=btn.dataset.plan==="founding"?"Get Founding — ₦75,000":"Get Agency — ₦150,000"; }
 }));
 </script>
 </body></html>
