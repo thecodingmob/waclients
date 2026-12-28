@@ -32,12 +32,16 @@ async function handleCharge(data) {
   if (!reference || !userId || !CAPS[plan] || plan === "free") return;
   if (data.currency && data.currency !== "NGN") return;
   if (Number(data.amount) < EXPECTED_KOBO[plan]()) return; // underpaid: never upgrade
+  // Test-mode charges (domain: "test") verify the flow and upgrade the test
+  // account, but are recorded separately so they never count as revenue or
+  // Hackmas profit proof. Refunding the test charge downgrades back to free.
+  const isTest = String(data.domain || "").toLowerCase() === "test";
   // Idempotent: provider_order_id is unique; ignore duplicate deliveries.
   await rest("payments?on_conflict=provider_order_id", { method: "POST",
     headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
-    body: JSON.stringify({ user_id: userId, provider: "paystack",
+    body: JSON.stringify({ user_id: userId, provider: isTest ? "paystack_test" : "paystack",
       provider_order_id: reference, plan, amount_cents: Number(data.amount),
-      currency: "NGN", status: "success", raw: data }) });
+      currency: "NGN", status: isTest ? "test_success" : "success", raw: data }) });
   await setPlan(userId, plan);
 }
 
@@ -47,9 +51,9 @@ async function handleRefund(data) {
   let userId = data.metadata?.user_id;
   if (reference) {
     const rows = await rest(
-      `payments?provider=eq.paystack&provider_order_id=eq.${encodeURIComponent(reference)}&select=user_id`);
+      `payments?provider=in.(paystack,paystack_test)&provider_order_id=eq.${encodeURIComponent(reference)}&select=user_id`);
     if (rows && rows[0]) userId = rows[0].user_id;
-    await rest(`payments?provider=eq.paystack&provider_order_id=eq.${encodeURIComponent(reference)}`,
+    await rest(`payments?provider=in.(paystack,paystack_test)&provider_order_id=eq.${encodeURIComponent(reference)}`,
       { method: "PATCH", body: JSON.stringify({ status: "refunded" }) }).catch(() => {});
   }
   if (userId) await setPlan(userId, "free");

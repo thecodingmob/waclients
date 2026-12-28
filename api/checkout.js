@@ -23,6 +23,16 @@ module.exports = async (req, res) => {
   if (!PLANS[plan]) return res.status(400).json({ error: "Choose the founding or agency plan." });
   const secret = process.env.PAYSTACK_SECRET_KEY || "";
   if (!secret) return res.status(503).json({ error: "Checkout is not switched on yet. Please try again shortly or contact support." });
+  // Test-mode guard: while a sk_test_ key is in production (pre-launch
+  // verification), only allowlisted emails may check out, so nobody can
+  // upgrade for free with a Paystack test card. Live keys are unaffected.
+  if (secret.startsWith("sk_test_")) {
+    const allowed = (process.env.PAYSTACK_TEST_EMAILS || "thisismegoodness@gmail.com")
+      .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+    if (!allowed.includes(String(user.email).toLowerCase())) {
+      return res.status(503).json({ error: "Checkout is not switched on yet. Please try again shortly or contact support." });
+    }
+  }
   const reference = `sp_${plan}_${crypto.randomBytes(9).toString("hex")}`;
   try {
     const r = await fetchWithTimeout("https://api.paystack.co/transaction/initialize", {

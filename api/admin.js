@@ -25,7 +25,7 @@ async function dashboard() {
       rest("lead_searches?select=niche,city,service,user_id,created_at&order=created_at.desc&limit=30"),
       rest("payments?select=provider,provider_order_id,plan,amount_cents,currency,status,user_id,created_at&order=created_at.desc&limit=30"),
       rest("pitches?select=opens&limit=10000"),
-      rest("payments?select=amount_cents,status&limit=10000"),
+      rest("payments?select=provider,amount_cents,status&limit=10000"),
     ]);
   const entByUser = Object.fromEntries((entitlements || []).map(e => [e.user_id, e]));
   const emailByUser = Object.fromEntries((profiles || []).map(u => [u.id, u.email]));
@@ -41,8 +41,10 @@ async function dashboard() {
     usageByUser[u.user_id] = usageByUser[u.user_id] || { lead_search: 0, pitch: 0 };
     if (usageByUser[u.user_id][u.kind] !== undefined) usageByUser[u.user_id][u.kind] += 1;
   });
+  // Revenue = real Paystack money only. Test-mode charges are recorded as
+  // provider "paystack_test" / status "test_success" and never count here.
   const revenueCents = (allPayments || [])
-    .filter(pay => !/fail|refund|cancel/i.test(pay.status || ""))
+    .filter(pay => pay.provider === "paystack" && pay.status === "success")
     .reduce((sum, pay) => sum + (pay.amount_cents || 0), 0);
   return {
     totals: {
