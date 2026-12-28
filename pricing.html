@@ -37,11 +37,12 @@
 <div class="card price"><h3>Founding Bundle Lifetime</h3><div class="amt">₦75,000</div>
 <p>$49 equivalent. One payment. No monthly rent.</p>
 <ul><li>100 lead searches a month</li><li>20 pitches a month</li><li>WhatsApp openers + follow-ups</li><li>No watermark on pitch pages</li><li>Saved pitches with open tracking</li></ul>
-<p class="fine" id="checkoutStatus" role="status" style="font-weight:700;min-height:24px"></p>
+<p class="fine checkout-status" data-status="founding" role="status" style="font-weight:700;min-height:24px"></p>
 <button class="btn checkout-btn" type="button" data-plan="founding">Get Founding — ₦75,000</button></div>
 <div class="card price"><h3>Agency Bundle Lifetime</h3><div class="amt">₦150,000</div>
 <p>$99 equivalent. One payment for heavier prospecting.</p>
 <ul><li>400 lead searches a month</li><li>60 pitches a month</li><li>Everything in Founding</li><li>Saved pitches with open tracking</li></ul>
+<p class="fine checkout-status" data-status="agency" role="status" style="font-weight:700;min-height:24px"></p>
 <button class="btn checkout-btn" type="button" data-plan="agency">Get Agency — ₦150,000</button></div>
 </div>
 <p class="fine">Checkout is processed securely by Paystack in naira (₦75,000 Founding / ₦150,000 Agency, one-time); dollar figures are equivalents. No fake deadline or seat limit. Questions: <a href="mailto:thisismegoodness@gmail.com">thisismegoodness@gmail.com</a>. For comparison, Clikiti lists $49/month for 15 pitches and LeadReef lists $49/month for its Pro lead plan, checked December 2026. Lifetime means the lifetime of the product while it operates, for your account. Monthly caps reset on the 1st, unused searches/pitches do not roll over, and after the cap you wait for reset or upgrade. Fair use: no resale, scraping abuse, or bulk unsolicited messaging. 14-day refund conditions are on the <a href="/refund.html">refund page</a>.</p>
@@ -63,18 +64,21 @@
 
 <script>
 document.querySelectorAll(".checkout-btn").forEach(btn=>btn.addEventListener("click",async()=>{
-  const status=document.getElementById("checkoutStatus");
+  const status=document.querySelector(`[data-status="${btn.dataset.plan}"]`);
   if(!window.SP || !SP.token()){ location.href="/account.html"; return; }
-  btn.disabled=true; btn.textContent="Opening Paystack…"; status.textContent="Opening secure Paystack checkout…"; status.scrollIntoView({behavior:"smooth",block:"center"});
+  document.querySelectorAll(".checkout-btn").forEach(b=>b.disabled=true);
+  btn.textContent="Opening Paystack…"; status.style.color=""; status.textContent="Opening secure Paystack checkout…";
   try{
-    const r=await fetch("/api/checkout",{method:"POST",
+    const ctrl=new AbortController(); setTimeout(()=>ctrl.abort(),20000);
+    const r=await fetch("/api/checkout",{method:"POST",signal:ctrl.signal,
       headers:{"Content-Type":"application/json",...SP.headers()},
       body:JSON.stringify({plan:btn.dataset.plan})});
     const data=await r.json().catch(()=>({}));
     if(r.status===401){ location.href="/account.html"; return; }
     if(!r.ok || !data.authorization_url) throw new Error(data.error||"Checkout could not start.");
     location.href=data.authorization_url;
-  }catch(e){ status.style.color="#c81e1e"; status.textContent=e.message; btn.disabled=false; btn.textContent=btn.dataset.plan==="founding"?"Get Founding — ₦75,000":"Get Agency — ₦150,000"; }
+  }catch(e){ status.style.color="#c81e1e"; status.textContent=e.name==="AbortError"?"Paystack took too long. Check your connection and tap again.":e.message;
+    document.querySelectorAll(".checkout-btn").forEach(b=>b.disabled=false); btn.textContent=btn.dataset.plan==="founding"?"Get Founding — ₦75,000":"Get Agency — ₦150,000"; }
 }));
 </script>
 </body></html>
