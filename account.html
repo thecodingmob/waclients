@@ -78,7 +78,10 @@
     const r=await fetch(cfg.supabaseUrl+"/auth/v1/otp",{method:"POST",
       headers:{apikey:cfg.supabaseAnonKey,"Content-Type":"application/json"},
       body:JSON.stringify({email,create_user:true,options:{email_redirect_to:location.origin+"/account.html"}})});
-    status.textContent=r.ok?"Check your email and tap the sign-in link.":"Could not send link. Check the email and try again.";
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){status.style.color="";status.textContent="Check your email and tap the sign-in link.";}
+    else{status.style.color="#c81e1e";status.style.fontWeight="700";
+      status.textContent="Could not send link: "+(j.msg||j.message||j.error_description||j.error||("error "+r.status))+". Screenshot this message.";}
   });
   document.getElementById("logoutBtn").addEventListener("click",()=>{localStorage.removeItem("sendpitch-token");location.reload();});
 })();

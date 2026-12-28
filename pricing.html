@@ -74,7 +74,7 @@ document.querySelectorAll(".checkout-btn").forEach(btn=>btn.addEventListener("cl
     if(r.status===401){ location.href="/account.html"; return; }
     if(!r.ok || !data.authorization_url) throw new Error(data.error||"Checkout could not start.");
     location.href=data.authorization_url;
-  }catch(e){ status.textContent=e.message; btn.disabled=false; btn.textContent=btn.dataset.plan==="founding"?"Get Founding — ₦75,000":"Get Agency — ₦150,000"; }
+  }catch(e){ status.style.color="#c81e1e"; status.textContent=e.message; btn.disabled=false; btn.textContent=btn.dataset.plan==="founding"?"Get Founding — ₦75,000":"Get Agency — ₦150,000"; }
 }));
 </script>
 </body></html>
