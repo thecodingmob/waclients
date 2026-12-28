@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pricing — Sendpitch</title><meta name="description" content="Founding Bundle Lifetime $49 once, Agency Bundle Lifetime $99 once. Monthly caps, no rollover.">
+<title>Pricing — Sendpitch</title><meta name="description" content="Founding Bundle Lifetime ₦75,000 ($49) once, Agency Bundle Lifetime ₦150,000 ($99) once. Monthly caps, no rollover.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
@@ -34,21 +34,21 @@
 <h1>Pay once. Keep finding clients.</h1>
 <p class="sub">Start with a free account: 5 lead searches + 3 pitches a month, no card. Then one founding bundle for lead finding and pitching. No monthly rent.</p>
 <div class="grid two">
-<div class="card price"><h3>Founding Bundle Lifetime</h3><div class="amt">$49</div>
-<p>One payment. No monthly rent.</p>
-<ul><li>100 lead searches a month</li><li>20 pitches a month</li><li>WhatsApp openers + follow-ups</li><li>No watermark on pitch pages</li><li>CSV export</li></ul>
-<a class="btn" href="/account.html">Create free account</a></div>
-<div class="card price"><h3>Agency Bundle Lifetime</h3><div class="amt">$99</div>
-<p>One payment for heavier prospecting.</p>
-<ul><li>400 lead searches a month</li><li>60 pitches a month</li><li>Everything in Founding</li><li>Priority generation</li></ul>
-<a class="btn" href="/account.html">Create free account</a></div>
+<div class="card price"><h3>Founding Bundle Lifetime</h3><div class="amt">₦75,000</div>
+<p>$49 equivalent. One payment. No monthly rent.</p>
+<ul><li>100 lead searches a month</li><li>20 pitches a month</li><li>WhatsApp openers + follow-ups</li><li>No watermark on pitch pages</li><li>Saved pitches with open tracking</li></ul>
+<button class="btn checkout-btn" type="button" data-plan="founding">Get Founding — ₦75,000</button></div>
+<div class="card price"><h3>Agency Bundle Lifetime</h3><div class="amt">₦150,000</div>
+<p>$99 equivalent. One payment for heavier prospecting.</p>
+<ul><li>400 lead searches a month</li><li>60 pitches a month</li><li>Everything in Founding</li><li>Saved pitches with open tracking</li></ul>
+<button class="btn checkout-btn" type="button" data-plan="agency">Get Agency — ₦150,000</button></div>
 </div>
-<p class="fine">Founding checkout opens after our first tester round; no fake deadline or seat limit. Prices are in USD. For comparison, Clikiti lists $49/month for 15 pitches and LeadReef lists $49/month for its Pro lead plan, checked December 2026. Lifetime means the lifetime of the product while it operates, for your account. Monthly caps reset on the 1st, unused searches/pitches do not roll over, and after the cap you wait for reset or upgrade. Fair use: no resale, scraping abuse, or bulk unsolicited messaging. 14-day refund conditions are on the <a href="/refund.html">refund page</a>.</p>
+<p class="fine">Checkout is processed securely by Paystack in naira (₦75,000 Founding / ₦150,000 Agency, one-time); dollar figures are equivalents. No fake deadline or seat limit. Questions: <a href="mailto:thisismegoodness@gmail.com">thisismegoodness@gmail.com</a>. For comparison, Clikiti lists $49/month for 15 pitches and LeadReef lists $49/month for its Pro lead plan, checked December 2026. Lifetime means the lifetime of the product while it operates, for your account. Monthly caps reset on the 1st, unused searches/pitches do not roll over, and after the cap you wait for reset or upgrade. Fair use: no resale, scraping abuse, or bulk unsolicited messaging. 14-day refund conditions are on the <a href="/refund.html">refund page</a>.</p>
 <section><h2>Questions</h2>
 <div class="grid">
 <div class="card"><h3>What does lifetime mean?</h3><p>Product lifetime for your account, with monthly caps above. Caps reset monthly, no rollover.</p></div>
 <div class="card"><h3>Is the free pitch watermarked?</h3><p>Yes, small “Made with Sendpitch” on the shareable pitch page. Paid pitches remove it.</p></div>
-<div class="card"><h3>Can I track pitch opens?</h3><p>Shareable pitch links record opens on this device dashboard. Full account tracking comes with founding checkout.</p></div>
+<div class="card"><h3>Can I track pitch opens?</h3><p>Yes. Saved pitch links record opens in your account, shown on your account page.</p></div>
 </div></section>
 </div></main>
 <footer class="site"><div class="wrap">
@@ -56,7 +56,25 @@
 <a href="/find.html">Find clients</a><a href="/generate.html">Generate pitch</a>
 <a href="/pricing.html">Pricing</a><a href="/account.html">Account</a>
 <a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a>
+<a href="mailto:thisismegoodness@gmail.com">Support: thisismegoodness@gmail.com</a>
 </div></footer>
 <script src="/app.js"></script>
 
+<p class="fine" id="checkoutStatus" role="status"></p>
+<script>
+document.querySelectorAll(".checkout-btn").forEach(btn=>btn.addEventListener("click",async()=>{
+  const status=document.getElementById("checkoutStatus");
+  if(!window.SP || !SP.token()){ location.href="/account.html"; return; }
+  btn.disabled=true; status.textContent="Opening secure Paystack checkout…";
+  try{
+    const r=await fetch("/api/checkout",{method:"POST",
+      headers:{"Content-Type":"application/json",...SP.headers()},
+      body:JSON.stringify({plan:btn.dataset.plan})});
+    const data=await r.json().catch(()=>({}));
+    if(r.status===401){ location.href="/account.html"; return; }
+    if(!r.ok || !data.authorization_url) throw new Error(data.error||"Checkout could not start.");
+    location.href=data.authorization_url;
+  }catch(e){ status.textContent=e.message; btn.disabled=false; }
+}));
+</script>
 </body></html>
